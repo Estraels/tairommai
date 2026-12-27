@@ -240,6 +240,8 @@ section .gro{margin-top:8px}fieldset{border:0;padding:0;margin:12px 0 0;min-widt
 .scene.full{position:fixed;inset:0;z-index:20;margin:0;border-radius:0;aspect-ratio:auto}.lock,.lock body{overflow:hidden}.full .wtag{top:calc(12px + env(safe-area-inset-top,0px));left:calc(14px + env(safe-area-inset-left,0px))}.scene.full .fs{bottom:calc(16px + env(safe-area-inset-bottom,0px));right:calc(14px + env(safe-area-inset-right,0px))}#toast{z-index:30}
 .its img{height:78px;max-width:100%;object-fit:contain}.kd{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:10px}.kd button{flex:none}.tr0{object-fit:contain;max-height:150px}.row1 .tr0{height:72px}
 @media(min-width:700px){.scene{aspect-ratio:16/10}}
+.sv{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--dim);margin-top:4px}.sv::before{content:"";width:8px;height:8px;border-radius:50%;background:#d2d2d6}.sv.ok::before{background:#5fd492}.sv.no::before{background:#ffc46b}
+.out{display:block;margin:18px auto 8px;min-height:48px;padding:8px 28px!important;color:#ff7b7b!important;font-weight:600}
 /* โปรไฟล์ */
 #navme{display:block;width:32px;line-height:0}#nav [data-v=me][aria-current] #navme .ava{outline:2.5px solid #fff;outline-offset:1.5px}
 @media(max-height:500px){#nav div{gap:0!important}#nav button,#nav [aria-current=page]{height:min(44px,calc((100dvh - 34px)/8))!important;min-height:0!important}#navme{width:26px}}
@@ -268,7 +270,7 @@ section .gro{margin-top:8px}fieldset{border:0;padding:0;margin:12px 0 0;min-widt
 </div></nav>
 <dialog id="dlg"><form id="frm" novalidate></form></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="config.js"></script><script src="supabase.js"></script><script src="cloud.js?v=9af1dfad"></script>
+<script src="config.js"></script><script src="supabase.js"></script><script src="cloud.js?v=186caaaa"></script>
 <script>
 {
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -290,11 +292,13 @@ const all=k=>Object.entries(S).filter(([,v])=>v.k===k).map(([id,v])=>({id,...v})
 const keep=()=>{LS.set('S',S);LS.set('Q',Q)};
 function put(id,v){const m0=medals().map(m=>m.ok),n0=grown();if(v)S[id]=v;else delete S[id];Q[id]=v;keep();flush();draw();const w=medals().filter((m,i)=>m.ok&&!m0[i]).map(m=>m.n);if(w.length)setTimeout(()=>later('ได้เหรียญใหม่: '+w[0]),2200)}
 async function flush(){
-  if(!db||busy)return;busy=true;
+  if(!db||busy)return;busy=true;if(Object.keys(Q).length)say('กำลังเซฟ…');
   try{for(let id;(id=Object.keys(Q)[0]);){const v=Q[id],r=db.doc(base+id);v?await r.set(v):await r.delete();if(Q[id]===v)delete Q[id];keep()}say('บันทึกในบัญชีของคุณแล้ว')}
   catch(e){say(e?.code==='quota_exceeded'?'พื้นที่เก็บข้อมูลเต็ม ลองลบรายการเก่าออก':'ยังส่งขึ้นบัญชีไม่ได้ เก็บไว้ในเครื่องนี้ก่อน');setTimeout(flush,20000)}
   busy=false}
-function say(t){msg=t;$('sync').textContent=t}
+const svT=()=>msg==='บันทึกในบัญชีของคุณแล้ว'?['เซฟแล้ว','ok']:msg==='กำลังเซฟ…'?['กำลังเซฟ…','']:msg==='กำลังเชื่อมต่อข้อมูล…'?['กำลังเชื่อมต่อ…','']:/เต็ม/.test(msg)?['ที่เก็บเต็ม','no']:/บัญชีไม่ได้|หลุด|ยังเชื่อมต่อ/.test(msg)?['รอเน็ต เก็บในเครื่องแล้ว','no']:['เก็บในเครื่องนี้','no'];
+function say(t){msg=t;$('sync').textContent=t;const e=$('sv');if(e){const[a,b]=svT();e.textContent=a;e.className='sv '+b}}
+addEventListener('online',()=>flush());
 /* สำรองข้อมูล: เก็บชุดล่าสุด 10 ชุด แยกจากข้อมูลหลัก เปลี่ยน VER ทุกครั้งที่อัปเดตแอป */
 const VER='29',VNAME='ก่อนอัปเดต: อ่านอะไรดี';let bks=null,bkBusy=false;
 const bcol=()=>db?.collection('data/users/'+uid+'/lists/bk');
@@ -325,8 +329,8 @@ async function connect(){
       if(s.metadata.fromCache&&!s.docs.length)return;
       const n={};for(const x of s.docs)n[x.id]=x.data();
       for(const i in Q)if(Q[i])n[i]=Q[i];else delete n[i];
-      S=n;keep();
-      if(!s.metadata.fromCache){clearTimeout(slow);if(!db){db=d;say('บันทึกในบัญชีของคุณแล้ว');bkAuto();const nk=WEB.nick();if(nk&&!S.cfg?.nick)setTimeout(()=>{put('cfg',{...S.cfg,k:'cfg',nick:nk.slice(0,24)});toast('ยินดีต้อนรับ '+nk.slice(0,24))});WEB.uname().then(n=>{uname=n;if(tab==='me')draw();if(!n)setTimeout(()=>{if(!$('dlg').open&&!T&&!$('cel'))A.acun()},900)}).catch(()=>uname=null)}flush()}
+      S=n;keep();if(db)prefIn();
+      if(!s.metadata.fromCache){clearTimeout(slow);if(!db){db=d;say('บันทึกในบัญชีของคุณแล้ว');bkAuto();setTimeout(prefIn);const nk=WEB.nick();if(nk&&!S.cfg?.nick)setTimeout(()=>{put('cfg',{...S.cfg,k:'cfg',nick:nk.slice(0,24)});toast('ยินดีต้อนรับ '+nk.slice(0,24))});WEB.uname().then(n=>{uname=n;if(tab==='me')draw();if(!n)setTimeout(()=>{if(!$('dlg').open&&!T&&!$('cel'))A.acun()},900)}).catch(()=>uname=null)}flush()}
       draw()},()=>{clearTimeout(slow);db=null;say('หลุดการเชื่อมต่อ เปิดหน้านี้ใหม่เพื่อซิงก์ ข้อมูลใหม่เก็บในเครื่องนี้ก่อน')});
   }catch{clearTimeout(slow);say('ข้อมูลเก็บอยู่ในเครื่องนี้เท่านั้น')}}
 
@@ -336,7 +340,12 @@ const subs=()=>{const t=term();return t?all('sub').filter(s=>s.term===t.id&&!s.o
 const sub=id=>S[id]||{name:'วิชาที่ลบแล้ว',c:3};
 const mark=id=>`<span class="mark"><i style="background:${COL[sub(id).c]||COL[0]}"></i>${E(sub(id).name)}</span>`;
 const inTerm=x=>S[x.sub]?.term===term()?.id;
-const setPref=o=>{Object.assign(pref,o);LS.set('pref',pref)};
+const setPref=o=>{Object.assign(pref,o);LS.set('pref',pref);if(Object.keys(o).some(k=>PK2.includes(k))){clearTimeout(prT);prT=setTimeout(prefOut,700)}};
+/* การตั้งค่าที่ตามไปทุกเครื่อง เก็บใน prf */
+const PK2=['acc','term','len','amb','vol','auto','mute','gv','cg','wk'];let prT=0;
+const prefNow=()=>Object.fromEntries(PK2.filter(k=>pref[k]!==undefined).map(k=>[k,pref[k]])),same=(a,b)=>PK2.every(k=>(a||{})[k]===(b||{})[k]);
+function prefOut(){prT=0;const p=prefNow();if(db&&!same(p,S.prf))put('prf',{k:'prf',...p})}
+function prefIn(){if(prT||'prf'in Q)return;if(!S.prf)return void(prT=setTimeout(prefOut,700));if(same(prefNow(),S.prf))return;for(const k of PK2)if(S.prf[k]!==undefined)pref[k]=S.prf[k];LS.set('pref',pref);paint()}
 const needSub=()=>`<div class="empty"><h2>${term()?'เพิ่มวิชาแรกของเทอมนี้':'เริ่มจากสร้างเทอม'}</h2><p class="dim">${term()?'มีวิชาแล้วจะวางแผน จับเวลา และดูสถิติได้':'แล้วค่อยใส่วิชาที่เรียนในเทอมนั้น'}</p><button class="go" data-a="${term()?'newsub':'newterm'}">${term()?'เพิ่มวิชา':'สร้างเทอม'}</button></div>`;
 
 /* สวน: 1 ต้น = 10 ชั่วโมง (เวลาอ่าน + ตัวช่วย) เก็บของแต่งไว้ในเอกสารเดียวชื่อ gdn */
@@ -774,7 +783,7 @@ function vMe0(){
   <section class="in"><h2>เพื่อนคู่ใจ</h2>${bp?`<div class="hp pr">${petPic(bp[0],wearOf(bp[0]))}<span><b>${E(petNm(bp[0]))}</b><br><span class="dim">${CLOSE[lvl(bp[1])]} · อ่านด้วยกัน ${dur(bp[1])}</span></span></div>`:''}${bs?`<p style="margin-top:12px">วิชาที่อ่านเยอะสุด ${mark(bs.id)} <span class="dim">${dur(bs.s)}</span></p>`:''}
   <h2 style="margin-top:22px">เหรียญที่ได้</h2>${ms.length?`<div class="mds">${ms.map(m=>`<div class="md got">${medal(m)}${m.n}</div>`).join('')}</div>`:'<p class="dim">อ่านครบ 1 ชั่วโมงจะได้เหรียญแรก</p>'}
   <h2 style="margin-top:22px">ของฝากที่เก็บได้</h2>${lk.length?`<div class="lts">${lk.map(i=>`<button data-a="ltv" data-v="${i}">${lpic(+i)}<span>${LT[i][0]}</span></button>`).join('')}</div>`:'<p class="dim">อ่านครบ 10 นาที สัตว์จะเอาของมาฝาก</p>'}</section>
-  <section class="in" style="margin-top:12px"><button data-a="acct" style="width:100%;min-height:52px">บัญชีและข้อมูลของฉัน</button><p class="dim" style="margin-top:10px;text-align:center">ตอนนี้มีแค่คุณที่เห็นโปรไฟล์นี้</p></section>`}
+  <section class="in" style="margin-top:12px"><button data-a="acct" style="width:100%;min-height:52px">จัดการบัญชี</button><p class="dim" style="margin-top:10px;text-align:center">ตอนนี้มีแค่คุณที่เห็นโปรไฟล์นี้</p></section>${WEB.email()?'<button class="txt out" data-a="acask">ออกจากระบบ</button>':''}`}
 
 /* อ่านในสวน */
 const inG=()=>tab==='time'&&!!T&&pref.gv!==false,gOn=()=>tab==='tree'||!!$('gread')||tab==='me'&&!!$('wld');let grew=0;
@@ -816,7 +825,8 @@ let hf='',rd=today(),rf='all',rn=10,dr=LS.get('dr',{});
 const RATE=['','งงมาก','ยังงงอยู่','พอได้','เข้าใจดี','สอนเพื่อนได้'],dots=n=>`<span class="dots" role="img" aria-label="ความเข้าใจ ${n} จาก 5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
 const rec=k=>S['r'+k],cur4=k=>({got:'',stuck:'',next:'',rate:0,...rec(k),...dr[k]});
 const aim=k=>{const n=add(k,1);return n<today()?today():n},inPlan=(k,x)=>all('plan').some(p=>p.date===aim(k)&&p.topic===x.trim().slice(0,120));
-const draft=(k,o)=>{const v={...cur4(k),...o};dr[k]={got:v.got,stuck:v.stuck,next:v.next,rate:v.rate};LS.set('dr',dr)};
+let rcT=0;const rcNow=()=>{clearTimeout(rcT);rcT=0;if(!dr[rd])return;const ok=saveRec(),e=$('rst');if(e)e.textContent=ok?'เซฟแล้ว แก้ได้ตลอด':''};
+const draft=(k,o)=>{clearTimeout(rcT);rcT=setTimeout(rcNow,1200);const v={...cur4(k),...o};dr[k]={got:v.got,stuck:v.stuck,next:v.next,rate:v.rate};LS.set('dr',dr)};
 function saveRec(){const k=rd,v=cur4(k);for(const f of['got','stuck','next'])v[f]=v[f].trim();if(!(v.got||v.stuck||v.next||v.rate))return false;
   delete dr[k];LS.set('dr',dr);put('r'+k,{k:'rec',date:k,got:v.got,stuck:v.stuck,next:v.next,rate:v.rate,at:rec(k)?.at||Date.now()});return true}
 function vRec(){
@@ -834,8 +844,8 @@ function vRec(){
   <label id="rl">เข้าใจแค่ไหน${v.rate?' · '+RATE[v.rate]:''}</label><div class="rate" role="group" aria-labelledby="rl">${[1,2,3,4,5].map(i=>`<button data-a="rate" data-v="${i}" aria-pressed="${v.rate===i}" aria-label="${i} ${RATE[i]}">${i}</button>`).join('')}</div>
   ${box('next','ตั้งใจจะทำอะไรต่อ','เช่น ทำโจทย์บทที่ 3 ให้จบ')}
   ${subs().length?`<button data-a="rplan" style="margin-top:8px" ${pl?'disabled':''}>${pl?'อยู่ในแผนแล้ว':'ส่งเข้าแผน'+to}</button>`:''}
-  <p class="dim" id="rst" role="status" style="margin-top:14px">${un?'ยังไม่ได้บันทึก':had?'บันทึกแล้ว แก้ได้ตลอด':''}</p>
-  <div class="row" style="margin-top:6px;flex-wrap:nowrap"><button class="go" data-a="rsave" style="flex:1;min-height:52px">บันทึก Recap</button>${had?'<button class="txt" data-a="rdel" style="color:var(--bad)">ลบ</button>':''}</div></section>
+  <p class="dim" id="rst" role="status" style="margin-top:14px">${un?'กำลังเซฟ…':had?'เซฟแล้ว แก้ได้ตลอด':'พิมพ์แล้วเซฟให้เอง'}</p>
+  <div class="row" style="margin-top:6px;flex-wrap:nowrap"><button class="go" data-a="rsave" style="flex:1;min-height:52px">เสร็จแล้ว</button>${had?'<button class="txt" data-a="rdel" style="color:var(--bad)">ลบ</button>':''}</div></section>
   <section class="in" style="margin-top:12px"><div class="row"><h2>ย้อนดู Recap</h2><div class="seg">${[['all','ทั้งหมด'],['stuck','มีจุดที่ติด']].map(([a,b])=>`<button data-a="rf" data-v="${a}" aria-pressed="${rf===a}" style="padding-inline:12px">${b}</button>`).join('')}</div></div>
   ${old.slice(0,rn).map(x=>`<button class="old" data-a="rday" data-v="${E(x.date)}"><span class="row"><b>${day(x.date)}</b>${x.rate?dots(x.rate):''}</span>${x.got&&rf==='all'?`<p>${E(x.got)}</p>`:''}${x.stuck?`<p><span class="dim">ติด:</span> ${E(x.stuck)}</p>`:''}</button>`).join('')||`<p class="dim" style="padding:12px 0">${rf==='all'?'Recap ที่บันทึกแล้วจะเรียงอยู่ตรงนี้':'ยังไม่มีวันไหนที่จดว่าติด'}</p>`}
   ${old.length>rn?'<button data-a="rmore" style="width:100%;margin-top:12px">ดูเพิ่ม</button>':''}</section></div>`}
@@ -845,7 +855,7 @@ const nextUp=()=>all('plan').filter(p=>p.date===today()&&!p.done&&inTerm(p)&&!S[
 function vHome(){
   const t=today(),ss=subs();if(hf&&!ss.some(x=>x.id===hf))hf='';const ok=x=>!hf||x.sub===hf,sa=all('ses').filter(inTerm),se=sa.filter(ok),ps=all('plan').filter(p=>inTerm(p)&&!S[p.sub].off&&ok(p));
   const by={};for(const x of se)by[x.date]=(by[x.date]||0)+x.sec;const on=k=>by[k]||0;
-  const head=`<div class="top"><div class="in row"><div><h1>${S.cfg?.nick?'สวัสดี '+E(S.cfg.nick):'ภาพรวม'}</h1><p class="dim">${th(t,{weekday:'long',day:'numeric',month:'long'})}${term()?' · '+E(term().name):''}</p></div><div class="row">${isAdm?'<button class="rank" data-a="tab" data-v="adm">แอดมิน</button>':''}<button class="ico" data-a="theme" aria-label="เปลี่ยนสีเด่น"><span class="sw"></span></button>${ss.length?'<button class="go" data-a="newplan">เพิ่มแผน</button>':''}</div></div></div>`;
+  const head=`<div class="top"><div class="in row"><div><h1>${S.cfg?.nick?'สวัสดี '+E(S.cfg.nick):'ภาพรวม'}</h1><p class="dim">${th(t,{weekday:'long',day:'numeric',month:'long'})}${term()?' · '+E(term().name):''}</p><span id="sv" class="sv ${svT()[1]}">${svT()[0]}</span></div><div class="row">${isAdm?'<button class="rank" data-a="tab" data-v="adm">แอดมิน</button>':''}<button class="ico" data-a="theme" aria-label="เปลี่ยนสีเด่น"><span class="sw"></span></button>${ss.length?'<button class="go" data-a="newplan">เพิ่มแผน</button>':''}</div></div></div>`;
   if(!ss.length)return head+`<section class="in">${needSub()}</section>`;
   const now=on(t),g=goal(),pc=Math.round(now/60/g*100),q=Math.min(1,now/60/g),tp=ps.filter(p=>p.date===t),dn=tp.filter(p=>p.done).length,late=ps.filter(p=>p.date<t&&!p.done).length,nx=nextUp();
   let st=0;for(let k=now?t:add(t,-1);on(k);k=add(k,-1))st++;
@@ -1064,7 +1074,7 @@ const A={
   amb:v=>{setPref({amb:v});if(v&&!T?.run){peek=Date.now()+6000;setTimeout(sound,6100)}draw()},newexam:()=>subs().length?open('exam',null,{sub:hf||pref.sub}):(tab='subj',draw()),editexam:v=>open('exam',v),hf:v=>{hf=v;draw()},
   rday:v=>{rd=v>today()?today():v;draw();scrollTo(0,0)},rf:v=>{rf=v;rn=10;draw()},rmore:()=>{rn+=20;draw()},
   rate:v=>{draft(rd,{rate:cur4(rd).rate===+v?0:+v});draw()},
-  rsave:()=>toast(saveRec()?(watered().includes(rd)?'บันทึก Recap แล้ว ต้นไม้ได้น้ำ':'บันทึก Recap แล้ว'):'เขียนอย่างน้อย 1 ช่อง หรือให้คะแนนก่อนนะ'),
+  rsave:()=>toast((clearTimeout(rcT),rcT=0,!dr[rd]&&rec(rd)||saveRec())?(watered().includes(rd)?'บันทึก Recap แล้ว ต้นไม้ได้น้ำ':'บันทึก Recap แล้ว'):'เขียนอย่างน้อย 1 ช่อง หรือให้คะแนนก่อนนะ'),
   rplan:()=>{const x=cur4(rd).next.trim();if(!x)return toast('เขียนสิ่งที่ตั้งใจจะทำก่อนนะ');if(inPlan(rd,x)){toast('อยู่ในแผนแล้ว');return draw()}
     const s=all('ses').filter(y=>y.date===rd&&subs().some(z=>z.id===y.sub)).sort((a,b)=>b.sec-a.sec)[0]?.sub;saveRec();open('plan',null,{date:aim(rd),topic:x.slice(0,120),sub:s||pref.sub})},
   rdel:()=>{const i='r'+rd,o=S[i];delete dr[rd];LS.set('dr',dr);put(i,null);toast('ลบ Recap แล้ว',()=>put(i,o))},
@@ -1096,18 +1106,19 @@ flip:v=>{setPref({[v]:!pref[v]});draw()},goday:v=>{sel=v;tab='plan';draw();scrol
   pick:()=>{pk=0;pickShow()},pknx:()=>{pk++;pickShow()},
   pkgo:v=>{const q=picks()[pk],n=+v;shut();if(!q)return;tab='time';setPref({sub:q.sub,plan:q.plan,ch:q.ch});begin({sub:q.sub,plan:q.plan,ch:q.ch,len:n,...(n===300?{tiny:1}:{})});scrollTo(0,0)},
   tmore:()=>{const f=fin;begin({sub:f.sub,plan:S[f.plan]&&!S[f.plan].done?f.plan:null,ch:f.ch||null,len:1200})},
-  acct:()=>{const m=WEB.email();$('frm').innerHTML=`<h2>บัญชี</h2><p class="dim" style="margin-top:6px;overflow-wrap:anywhere">${m?E(m):'ยังไม่ได้เข้าสู่ระบบ ข้อมูลอยู่ในเครื่องนี้เท่านั้น'}</p><div class="pkb">${m?(uname===''?'<button type="button" data-a="acun">ตั้ง @username และรหัสผ่าน</button>':uname?'<button type="button" data-a="acun">เปลี่ยน @username</button><button type="button" data-a="acpw">เปลี่ยนหรือตั้งรหัสผ่านใหม่</button>':''):'<button type="button" class="go" data-a="acin">สมัครหรือเข้าสู่ระบบ</button>'}<button type="button" data-a="acex">ดาวน์โหลดข้อมูลของฉัน</button><button type="button" data-a="acim">นำเข้าข้อมูล</button>${m?'<button type="button" data-a="acout">ออกจากระบบ</button><button type="button" class="txt" data-a="acdel" style="color:var(--bad)">ลบบัญชี</button>':''}<button type="button" class="txt" data-a="close">ปิด</button></div><p class="dim" style="text-align:center;margin-top:6px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">ข้อมูลของฉันถูกเก็บยังไง</a></p>`;if(!$('dlg').open)$('dlg').showModal()},
+  acct:()=>{const m=WEB.email();$('frm').innerHTML=`<h2>บัญชี</h2><p class="dim" style="margin-top:6px;overflow-wrap:anywhere">${m?E(m):'ยังไม่ได้เข้าสู่ระบบ ข้อมูลอยู่ในเครื่องนี้เท่านั้น'}</p><div class="pkb">${m?(uname===''?'<button type="button" data-a="acun">ตั้ง @username และรหัสผ่าน</button>':uname?'<button type="button" data-a="acun">เปลี่ยน @username</button><button type="button" data-a="acpw">เปลี่ยนหรือตั้งรหัสผ่านใหม่</button>':''):'<button type="button" class="go" data-a="acin">สมัครหรือเข้าสู่ระบบ</button>'}${m?'<button type="button" class="txt" data-a="acdel" style="color:var(--bad)">ลบบัญชี</button>':''}<button type="button" class="txt" data-a="close">ปิด</button></div><p class="dim" style="text-align:center;margin-top:6px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">ข้อมูลของฉันถูกเก็บยังไง</a></p>`;if(!$('dlg').open)$('dlg').showModal()},
   pcpick:()=>{const keep=vals(),i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const u=URL.createObjectURL(f),m=new Image();m.onerror=()=>{URL.revokeObjectURL(u);$('ferr').textContent='เปิดรูปนี้ไม่ได้ ลองรูปอื่น'};m.onload=()=>crop(m,u,keep);m.src=u};i.click()},
   pfed:()=>{newPic=null;const c=S.cfg||{};open('prof',null,{name:c.nick||'',bio:c.bio||'',sch:c.sch||'',av:avNow()});document.activeElement?.blur()},
   acin:()=>{shut();WEB.login('up')},
-  acout:()=>{const n=Object.keys(Q).length;if(n&&!A.acout.sure){A.acout.sure=1;flush();setTimeout(()=>A.acout.sure=0,8000);return toast(`ยังมี ${n} รายการที่ยังไม่ขึ้นบัญชี รอสักครู่ หรือกดอีกครั้งเพื่อออกเลย`)}T=null;WEB.out()},
+  acask:()=>{flush();const n=Object.keys(Q).length;$('frm').innerHTML=`<h2>ออกจากระบบไหม</h2><p class="dim" style="margin-top:8px">${n?`ยังมี ${n} รายการที่ยังไม่ขึ้นบัญชี ถ้าออกตอนนี้จะหาย รอให้ขึ้นว่าเซฟแล้วก่อนดีกว่า`:'เซฟอยู่ในบัญชีครบแล้ว เข้ามาใหม่เมื่อไหร่ก็ได้'}${T?' และรอบที่กำลังจับเวลาอยู่จะไม่ถูกบันทึก':''}</p><div class="row" style="margin-top:16px"><button type="button" class="txt" data-a="acout" style="color:var(--bad)">ออกจากระบบ</button><button type="button" class="go" data-a="close">อยู่ต่อ</button></div>`;if(!$('dlg').open)$('dlg').showModal()},
+  acout:()=>{T=null;WEB.out()},
   acun:()=>unForm(!uname),
   unsave:async v=>{const n=unVal(),e=t=>$('ferr').textContent=t,b=document.querySelector('[data-a=unsave]');if(!unOk(n))return e('ใช้ a-z ตัวเลข หรือ _ ความยาว 3–20 ตัว และขึ้นต้นด้วยตัวอักษร');const p=$('npw')?.value;if(v){if(p.length<8)return e('รหัสผ่านต้องยาวอย่างน้อย 8 ตัว');if(p!==$('npw2').value)return e('รหัสผ่านสองช่องไม่ตรงกัน')}
     b.disabled=true;e('');try{if(v){if(!await WEB.free(n))throw{message:'username_taken'};try{await WEB.pass(p)}catch(x){if(!/same_password|different from/.test((x.code||'')+x.message))throw x}}uname=await WEB.claim(n);shut();draw();toast('ตั้ง @'+uname+' แล้ว')}catch(x){if($('ferr')){e(WEB.err(x));b.disabled=false}}},
   acpw:()=>{$('frm').innerHTML='<h2>เปลี่ยนรหัสผ่าน</h2><label>รหัสผ่านใหม่ อย่างน้อย 8 ตัว<input id="npw" type="password" autocomplete="new-password" maxlength="72"></label><p id="ferr" role="alert" style="color:var(--bad);margin-top:10px"></p><div class="row" style="margin-top:12px"><button type="button" class="txt" data-a="close">ยกเลิก</button><button type="button" class="go" data-a="acpw2">บันทึก</button></div>'},
   acpw2:async()=>{const p=$('npw').value;if(p.length<8)return $('ferr').textContent='รหัสผ่านต้องยาวอย่างน้อย 8 ตัว';try{await WEB.pass(p);shut();toast('เปลี่ยนรหัสผ่านแล้ว')}catch(e){$('ferr').textContent=WEB.err(e)}},
   acex:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'study-notebook',v:1,at:new Date().toISOString(),S})],{type:'application/json'}));a.download='ใต้ร่มไม้-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},
-  acim:()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{let d;try{d=JSON.parse(await i.files[0].text())}catch{}const K=['avp','term','sub','plan','ses','exam','rec','cfg','sun','gdn','card','qst','let'],ok=d?.app==='study-notebook'&&d.S&&typeof d.S==='object'?Object.entries(d.S).filter(([k,v])=>/^[\w-]{1,80}$/.test(k)&&v&&K.includes(v.k)):[];if(!ok.length)return toast('ไฟล์นี้ไม่ใช่ข้อมูลของแอปนี้');
+  acim:()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{let d;try{d=JSON.parse(await i.files[0].text())}catch{}const K=['avp','prf','term','sub','plan','ses','exam','rec','cfg','sun','gdn','card','qst','let'],ok=d?.app==='study-notebook'&&d.S&&typeof d.S==='object'?Object.entries(d.S).filter(([k,v])=>/^[\w-]{1,80}$/.test(k)&&v&&K.includes(v.k)):[];if(!ok.length)return toast('ไฟล์นี้ไม่ใช่ข้อมูลของแอปนี้');
     $('frm').innerHTML=`<h2>นำเข้า ${ok.length} รายการ</h2><p class="dim" style="margin-top:8px">รายการที่ซ้ำกันจะถูกแทนด้วยของในไฟล์ ของที่มีอยู่แล้วไม่ถูกลบ และแอปจะสำรองของตอนนี้ไว้ให้ก่อน นำเข้าเฉพาะไฟล์ที่ดาวน์โหลดเองเท่านั้น</p><div class="row" style="margin-top:14px"><button type="button" class="txt" data-a="close">ยกเลิก</button><button type="button" class="go" data-a="acim2">นำเข้า</button></div>`;A.acim.d=Object.fromEntries(ok);if(!$('dlg').open)$('dlg').showModal()};i.click()},
   acim2:async()=>{const d=A.acim.d;A.acim.d=null;shut();if(!d)return;try{if(Object.keys(S).length)await bkSave('ก่อนนำเข้าข้อมูล')}catch{return toast('สำรองข้อมูลปัจจุบันไม่สำเร็จ เลยยังไม่ได้นำเข้า')}putAll(d);toast(`นำเข้าแล้ว ${Object.keys(d).length} รายการ`)},
   acdel:()=>{$('frm').innerHTML='<h2>ลบบัญชี</h2><p style="margin-top:10px">แผน เวลาอ่าน Recap การ์ด สวน และข้อมูลสำรองทั้งหมดจะถูกลบถาวร กู้คืนไม่ได้</p><label>พิมพ์คำว่า ลบบัญชี เพื่อยืนยัน<input id="ndl" autocomplete="off"></label><p id="ferr" role="alert" style="color:var(--bad);margin-top:10px"></p><div class="row" style="margin-top:12px"><button type="button" class="txt" data-a="acdel2" style="color:var(--bad)">ลบถาวร</button><button type="button" class="go" data-a="close">ไม่ลบ</button></div>'},
@@ -1139,9 +1150,10 @@ flip:v=>{setPref({[v]:!pref[v]});draw()},goday:v=>{sel=v;tab='plan';draw();scrol
   brk:()=>begin({brk:1,sub:fin.sub,plan:fin.plan,ch:fin.ch,len:300}),
   again:()=>{const f=fin;begin({sub:f.sub,plan:S[f.plan]&&!S[f.plan].done?f.plan:null,ch:f.ch||null,len:pref.len})}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&document.activeElement?.tagName==='TEXTAREA')document.activeElement.blur();if(b)A[b.dataset.a]?.(b.dataset.v);sound()});
-document.addEventListener('input',e=>{if(e.target.id==='ag'){setPref({ag:+e.target.value});asim(()=>{$('sc').innerHTML=scene();attach();$('stg').textContent=stage(part())});return}if(e.target.id==='vol'){setPref({vol:+e.target.value});if(amb)amb.g.gain.setTargetAtTime(vol(),ac.currentTime,.05);return}const f=e.target.dataset?.f;if(f){draft(rd,{[f]:e.target.value});$('rst').textContent='ยังไม่ได้บันทึก'}});
+document.addEventListener('input',e=>{if(e.target.id==='ag'){setPref({ag:+e.target.value});asim(()=>{$('sc').innerHTML=scene();attach();$('stg').textContent=stage(part())});return}if(e.target.id==='vol'){setPref({vol:+e.target.value});if(amb)amb.g.gain.setTargetAtTime(vol(),ac.currentTime,.05);return}const f=e.target.dataset?.f;if(f){draft(rd,{[f]:e.target.value});$('rst').textContent='กำลังเซฟ…'}});
 document.addEventListener('change',e=>{if(form?.kind==='auto')$('apv').innerHTML=autoView({id:form.o.ex,...S[form.o.ex]},autoOpt());if(e.target.id==='tsub'){setPref({sub:e.target.value,plan:null,ch:null});draw()}if(e.target.id==='tch')setPref({ch:e.target.value||null});if(e.target.id==='fsub'&&$('fchw')){const s=e.target.value;$('fchw').innerHTML=form.kind==='exam'?chChk(s):chPick(s,form.id||form.o?.topic?'':chNext(s)?.i)}if(e.target.id==='tterm'){setPref({term:e.target.value});draw()}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if(!form)draw();flush()}});
+document.addEventListener('click',()=>{if(rcT)rcNow()},true);addEventListener('pagehide',()=>{if(rcT)rcNow()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&rcT)rcNow();if(!document.hidden){tick();if(!form)draw();flush()}});
 
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,sel,range,fin,rd,dr,form:form&&{kind:form.kind,id:form.id,o:{...form.o,...vals()}}}));

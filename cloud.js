@@ -47,7 +47,7 @@
           busy = false;
         };
         pull(true); const again = () => { if (!document.hidden) pull(false) };
-        document.addEventListener('visibilitychange', again); addEventListener('online', () => last === null ? location.reload() : again()); const t = setInterval(again, 60000);
+        document.addEventListener('visibilitychange', again); addEventListener('online', () => last === null ? location.reload() : again()); const t = setInterval(again, 25000);
         return () => { stop = true; clearInterval(t) };
       }
     };
