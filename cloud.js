@@ -127,7 +127,7 @@
   }
   const wipe = () => { try { for (const k of Object.keys(localStorage)) if (k.startsWith('study.') || k.startsWith('nb-')) localStorage.removeItem(k) } catch {} };
   window.WEB = {
-    on: !!sb, email: () => user?.email || '', google: () => user?.app_metadata?.provider === 'google', login: m => { mode = m || 'in'; gate() }, nick: () => { const n = get('nb-nick'); set('nb-nick', null); return n }, err: TH,
+    on: !!sb, email: () => user?.email || '', since: () => user?.created_at || '', google: () => user?.app_metadata?.provider === 'google', login: m => { mode = m || 'in'; gate() }, nick: () => { const n = get('nb-nick'); set('nb-nick', null); return n }, err: TH,
     async out() { try { await sb.auth.signOut({ scope: 'local' }) } catch {} wipe(); location.reload() },
     async pass(p) { const { error } = await sb.auth.updateUser({ password: p }); if (error) throw error },
     async remove() { const { error } = await sb.rpc('delete_me'); if (error) throw error; try { await sb.auth.signOut({ scope: 'local' }) } catch {} wipe(); location.reload() }
