@@ -341,7 +341,7 @@ const needSub=()=>`<div class="empty"><h2>${term()?'เพิ่มวิชา�
 
 /* สวน: 1 ต้น = 10 ชั่วโมง (เวลาอ่าน + ตัวช่วย) เก็บของแต่งไว้ในเอกสารเดียวชื่อ gdn */
 const DEF={coin:30,tree:10,price:100,water:10,fert:15,sunb:15,rain:30,exd:21,exm:60},cf=k=>S.cfg?.[k]??DEF[k],FULL=()=>cf('tree')*3600;
-let isAdm=LS.get('adm',false),sim=null;const adm=()=>isAdm&&!!pref.adm,sand=()=>adm()&&tab==='tree',gkey=()=>sand()?'gdnA':'gdn';
+let isAdm=LS.get('adm',false),sim=null;const adm=()=>isAdm&&!!pref.adm,sand=()=>adm()&&(tab==='tree'||tab==='me'),gkey=()=>sand()?'gdnA':'gdn';
 const asim=f=>{sim=sand()?(pref.ag??100)/100:null;try{return f()}finally{sim=null}};
 const SP=['แอปเปิล','ซากุระ','เมเปิล','ดอกแก้ว','ส้ม','ศรีตรัง'];
 const LEAF=[['#2f6b3c','#4c9a55','#86c97c','#e4574f',4.6],['#a84a72','#dd7fa5','#f7b9cf','#fff0f5',3.4],['#a4531f','#d98236','#f5b661','#fff1c9',3],['#4c7a2a','#86b03f','#c5dc72','#ffffff',3.6],['#2c6a35','#4a9447','#8cc56c','#ff9a2e',5.4],['#5b4596','#8a6fd0','#c3b0f2','#f1eaff',3.2]];
@@ -756,11 +756,12 @@ function crop(m,u,keep){
   c.onkeydown=e=>{const k={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[e.key];if(k){e.preventDefault();x+=k[0];y+=k[1];show()}};
   $('cpz').oninput=e=>{const n=+e.target.value;x=N/2-(N/2-x)*n/z;y=N/2-(N/2-y)*n/z;z=n;show()};
   $('cpx').onclick=()=>back(keep);$('cpo').onclick=()=>{const t=document.createElement('canvas');t.width=t.height=256;const k=t.getContext('2d');k.fillStyle='#fff';k.fillRect(0,0,256,256);k.imageSmoothingQuality='high';pic(k,256/N);newPic=t.toDataURL('image/jpeg',.86);back({...keep,av:'x'})};show()}
-function vMe(){
+const vMe=()=>asim(vMe0);
+function vMe0(){
   deco=false;if(enter)scx=((placed().tm||[540])[0]-48)/WW;
   const c=S.cfg||{},h=total(),st=streak(),n=grown(),ms=medals().filter(m=>m.ok),lo=loot(),lk=Object.keys(lo),bs=all('sub').map(s=>({n:s.name,id:s.id,s:all('ses').filter(x=>x.sub===s.id).reduce((a,x)=>a+x.sec,0)})).filter(s=>s.s).sort((a,b)=>b.s-a.s)[0],pt=petOwn(),bp=Object.keys(pt).map(i=>[i,bond(i)]).sort((a,b)=>b[1]-a[1])[0],ch=all('sub').flatMap(s=>s.ch||[]).filter(x=>x.d).length,sn=WEB.since();
   const box=(v,l)=>`<div><b>${v}</b><span class="dim">${l}</span></div>`;
-  return `<div class="top"><div class="in"><section class="pf"><div class="pcv scene"><div id="sc">${scene()}</div><span class="wtag">${season()} · ${AIR[air()]}</span></div>
+  return `<div class="top"><div class="in"><section class="pf"><div class="pcv scene"><div id="sc">${scene()}</div><span class="wtag">${sand()?'สวนทดลอง':season()} · ${AIR[air()]}</span></div>
   <div class="phd">${avPic()}<button data-a="pfed">แก้โปรไฟล์</button></div><h1>${E(c.nick||'ยังไม่ได้ตั้งชื่อ')}</h1>${c.sch?`<p>${E(c.sch)}</p>`:''}<p class="${c.bio?'pbi':'dim'}">${c.bio?E(c.bio):'เขียนแนะนำตัวหรือเป้าหมายของตัวเองสั้นๆ ได้'}</p>${sn?`<p class="dim">เริ่มปลูกสวนเมื่อ ${th(key(new Date(sn)),{day:'numeric',month:'long',year:'numeric'})}</p>`:''}
   <div class="pst">${box(dur(h),'อ่านทั้งหมด')}${box(st+' วัน','อ่านติดกัน')}${box(ch+' บท','อ่านจบ')}${box(n+' ต้น','โตเต็มที่')}${box(lk.length+'/16','ของฝาก')}${box(ms.length+'/10','เหรียญ')}</div></section></div></div>
   <section class="in"><h2>เพื่อนคู่ใจ</h2>${bp?`<div class="hp pr">${petPic(bp[0],wearOf(bp[0]))}<span><b>${E(petNm(bp[0]))}</b><br><span class="dim">${CLOSE[lvl(bp[1])]} · อ่านด้วยกัน ${dur(bp[1])}</span></span></div>`:''}${bs?`<p style="margin-top:12px">วิชาที่อ่านเยอะสุด ${mark(bs.id)} <span class="dim">${dur(bs.s)}</span></p>`:''}
