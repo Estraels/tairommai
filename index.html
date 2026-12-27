@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="description" content="วางแผนอ่านหนังสือ จับเวลา ทำแฟลชการ์ด นับถอยหลังวันสอบ และปลูกสวนไปด้วยกัน">
 <meta name="theme-color" content="#2f2f32">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon3-64.png"><link rel="apple-touch-icon" href="icon3-180.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon4-64.png"><link rel="apple-touch-icon" href="icon4-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600&family=Prompt:wght@400;500;600&display=swap">
 <style>
@@ -1322,7 +1322,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rcT)rcNow(
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,sel,range,fin,rd,dr,form:form&&{kind:form.kind,id:form.id,o:{...form.o,...vals()}}}));
 /* เช็กเวอร์ชันใหม่ตอนเปิด กลับมาที่แอป และทุก 5 นาที ถ้าไม่ได้ทำอะไรค้างอยู่จะโหลดใหม่ให้เลย */
-const BUILD='1e0e640fa2';let upV=null,upAt=0;
+const BUILD='6abaae9720';let upV=null,upAt=0;
 const upSafe=()=>!T&&!$('dlg').open&&!$('cel')&&!$('wkc')&&!qz&&!drag&&!rcT&&!prT&&!busy&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!$('gate');
 async function upGo(){try{await fetch(location.pathname,{cache:'reload'});await fetch('version.json',{cache:'reload'})}catch{}location.reload()}
 async function upCheck(){
