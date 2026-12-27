@@ -83,7 +83,7 @@
     const up = mode === 'up', kn = $('gnk')?.value || '', ku = $('gun')?.value || '', kp = $('gpw')?.value || '';
     const goog = t => `<button type="button" class="gbt" data-g="google">${GG}<span>${t}</span></button>${inApp ? '<p class="gerr">ถ้า Google ไม่ให้เข้า ให้เปิดลิงก์นี้ใน Safari หรือ Chrome แทน</p>' : ''}`, mem = `<label class="gsh"><input type="checkbox" id="gme" ${keepMe() ? 'checked' : ''}><span>จดจำฉันไว้ในเครื่องนี้</span></label>`, err = `<p class="gerr" id="ger" role="alert">${note || ''}</p>`;
     g.innerHTML = `<div class="gsc" aria-hidden="true"><img class="ggr" src="img/b_meadow.webp" alt=""><img class="gtr" src="img/t_sakura_c.webp" alt=""><img class="gca" src="img/p_cat-orange_s.webp" alt=""><img class="gdo" src="img/p_dog-shiba_s.webp" alt=""></div>
-    <form class="gbx" novalidate><h1>ใต้ร่มไม้</h1><p class="dim">วางแผน จับเวลา แล้วปลูกสวนไปด้วยกัน</p>
+    <form class="gbx" novalidate><h1>ใต้ร่มไม้</h1><p class="dim">วางแผน จับเวลา แล้วปลูกสวนไปด้วยกัน</p>${okUn(get('nb-add')) ? `<p class="ginv"><b>@${get('nb-add')}</b> ชวนคุณมาอ่านด้วยกัน<br><span class="dim">สมัครหรือเข้าสู่ระบบ แล้วเพิ่มเป็นเพื่อนได้เลย</span></p>` : ''}
     ${!on || badKey ? `<p class="gerr" role="alert">${badKey ? 'ใส่คีย์ผิดชนิด ต้องใช้ Publishable key หรือ anon key ลบคีย์นี้ออกจากเว็บ แล้วเปลี่ยนคีย์ใหม่ใน Supabase ทันที' : 'ระบบสมาชิกกำลังเตรียมอยู่ ตอนนี้กดลองใช้ก่อนได้เลย'}</p>` : !way ? '<p class="dim" style="margin-top:18px">กำลังโหลด…</p>' : `<div class="gtab" role="group"><button type="button" data-g="in" aria-pressed="${!up}">เข้าสู่ระบบ</button><button type="button" data-g="up" aria-pressed="${up}">สมัครสมาชิก</button></div>
     ${up ? `<label>ชื่อที่อยากให้เรียก<input id="gnk" maxlength="24" autocomplete="nickname" placeholder="เช่น ต้นกล้า"></label>${goog('สมัครด้วย Google')}${err}<p class="dim gsm">ใช้บัญชี Google ยืนยันตัวตน${way.email ? ' แล้วตั้ง @username กับรหัสผ่านในขั้นต่อไป' : ' ไม่ต้องตั้งรหัสผ่าน'}<br>การสมัครถือว่ารับทราบ <a href="privacy.html" target="_blank" rel="noopener">วิธีเก็บและใช้ข้อมูล</a></p>`
       : way.email ? `<label>@username<input id="gun" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="21" placeholder="เช่น @tonkla"></label><label>รหัสผ่าน<input id="gpw" type="password" autocomplete="current-password" maxlength="72"></label><label class="gsh"><input type="checkbox" id="gse"> แสดงรหัสผ่าน</label>${mem}${err}<button class="go" id="ggo">เข้าสู่ระบบ</button><p class="dim gsm" style="margin-top:14px">หรือ</p>${goog('เข้าสู่ระบบด้วย Google')}<p class="dim gsm">ลืมรหัสผ่าน เข้าด้วย Google แล้วตั้งใหม่ได้ที่ ตั้งค่า > จัดการบัญชี</p>`
@@ -107,9 +107,13 @@
   });
 
   const wipe = () => { try { for (const k of Object.keys(localStorage)) if (k.startsWith('study.') || k.startsWith('nb-')) localStorage.removeItem(k); jar.removeItem('nb-auth') } catch {} };
+  /* ลิงก์ชวนเพื่อน ?add=ชื่อ จำไว้จนกว่าจะเข้าสู่ระบบเสร็จ */
+  const okUn = n => /^[a-z][a-z0-9_]{2,19}$/.test(n || ''); let inv0 = '';
+  try { const u = new URL(location.href), n = (u.searchParams.get('add') || '').replace(/^@/, '').toLowerCase(); if (okUn(n)) inv0 = n; if (u.searchParams.has('add')) { u.searchParams.delete('add'); u.searchParams.delete('openExternalBrowser'); history.replaceState(null, '', u.pathname + u.search + u.hash) } } catch {}
   async function start() {
     if (!keepMe() && !jar.getItem('nb-auth') && !/[?&]code=/.test(location.search)) { let q = {}; try { q = JSON.parse(get('study.Q') || '{}') } catch {} if (!Object.keys(q).length && get('study.uid')) { wipe(); set('nbseen', '1'); set('nb-mem', '0') } }
-    if (get('nb-guest') && !jar.getItem('nb-auth')) return go();
+    if (inv0) set('nb-add', inv0);
+    if (get('nb-guest') && !jar.getItem('nb-auth') && !inv0) return go();
     if (!sb) return gate();
     const { data, error } = await sb.auth.getSession();
     if (data?.session) { user = data.session.user; set('nbseen', '1'); if (keepMe()) try { navigator.storage?.persist?.().catch(() => {}) } catch {} return go() }
@@ -120,7 +124,7 @@
     gate(get('study.uid') ? 'หมดเวลาเข้าสู่ระบบ เข้าใหม่อีกครั้ง ข้อมูลยังอยู่' : '');
   }
   window.WEB = {
-    on: !!sb, email: () => user?.email || '', since: () => user?.created_at || '', google: () => user?.app_metadata?.provider === 'google', login: m => { mode = m || 'in'; gate() }, nick: () => { const n = get('nb-nick'); set('nb-nick', null); return n }, err: TH,
+    on: !!sb, email: () => user?.email || '', since: () => user?.created_at || '', google: () => user?.app_metadata?.provider === 'google', login: m => { mode = m || 'in'; gate() }, nick: () => { const n = get('nb-nick'); set('nb-nick', null); return n }, err: TH, inv: x => { if (x) return set('nb-add', null); const n = get('nb-add'); return okUn(n) ? n : '' },
     async out() { try { await sb.auth.signOut({ scope: 'local' }) } catch {} wipe(); location.reload() },
     async rpc(f, a) { const { data, error } = await sb.rpc(f, a || {}); if (error) throw error; return data },
     async uname() { const { data, error } = await sb.from('profiles').select('username').maybeSingle(); if (error) throw error; return data?.username || '' },
