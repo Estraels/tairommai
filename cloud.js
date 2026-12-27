@@ -79,7 +79,7 @@
     <p class="gerr" id="ger" role="alert">${note || ''}</p>
     <button class="go" id="ggo">${nw ? 'บันทึกรหัสใหม่' : fg ? 'ส่งลิงก์' : up ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'}</button>
     ${up ? '<p class="dim gsm">การสมัครถือว่ารับทราบ <a href="privacy.html" target="_blank" rel="noopener">วิธีเก็บและใช้ข้อมูล</a></p>' : fg ? '<button type="button" class="txt" data-g="in">กลับ</button>' : !nw && C.resetEmail ? '<button type="button" class="txt" data-g="forgot">ลืมรหัสผ่าน</button>' : ''}`}
-    ${nw || fg ? '' : '<button type="button" class="txt" data-g="guest">ลองใช้ก่อน ยังไม่สมัคร</button><p class="dim gsm">ข้อมูลจะอยู่ในเครื่องนี้ก่อน สมัครทีหลังแล้วย้ายขึ้นบัญชีให้</p>'}</form>`;
+    ${nw || fg ? '' : `<button type="button" class="${sb ? 'txt' : 'go'}" data-g="guest">ลองใช้ก่อน ยังไม่สมัคร</button>`+'<p class="dim gsm">ข้อมูลจะอยู่ในเครื่องนี้ก่อน สมัครทีหลังแล้วย้ายขึ้นบัญชีให้</p>'}</form>`;
     if ($('gem')) $('gem').value = keep;
   }
   document.addEventListener('click', e => { const b = e.target.closest?.('[data-g]'); if (!b) return; if (b.dataset.g === 'guest') { set('nb-guest', '1'); close(); go(); return } mode = b.dataset.g; gate() });
