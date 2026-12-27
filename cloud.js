@@ -118,6 +118,7 @@
   window.WEB = {
     on: !!sb, email: () => user?.email || '', since: () => user?.created_at || '', google: () => user?.app_metadata?.provider === 'google', login: m => { mode = m || 'in'; gate() }, nick: () => { const n = get('nb-nick'); set('nb-nick', null); return n }, err: TH,
     async out() { try { await sb.auth.signOut({ scope: 'local' }) } catch {} wipe(); location.reload() },
+    async rpc(f, a) { const { data, error } = await sb.rpc(f, a || {}); if (error) throw error; return data },
     async uname() { const { data, error } = await sb.from('profiles').select('username').maybeSingle(); if (error) throw error; return data?.username || '' },
     async claim(n) { const { data, error } = await sb.rpc('claim_username', { name: n }); if (error) throw error; return data }, async free(n) { const { data, error } = await sb.rpc('username_free', { name: n }); if (error) throw error; return data },
     async pass(p) { const { error } = await sb.auth.updateUser({ password: p }); if (error) throw error },
