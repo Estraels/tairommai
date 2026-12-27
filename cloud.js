@@ -2,7 +2,10 @@
 (() => {
   const C = window.SITE || {}, on = /^https:\/\/|^http:\/\/localhost/.test(C.url || '') && !!C.key;
   const badKey = /^sb_secret_/.test(C.key || '') || (() => { try { return JSON.parse(atob(C.key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role === 'service_role' } catch { return false } })();
-  const sb = on && !badKey ? supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce', storageKey: 'nb-auth' } }) : null;
+  /* จดจำฉัน: ปกติเก็บการเข้าสู่ระบบไว้ในเครื่อง ถ้าไม่ติ๊กจะเก็บแค่จนปิดแอป */
+  const keepMe = () => { try { return localStorage.getItem('nb-mem') !== '0' } catch { return true } }, box2 = () => keepMe() ? localStorage : sessionStorage;
+  const jar = { getItem: k => { try { return box2().getItem(k) } catch { return null } }, setItem: (k, v) => { try { box2().setItem(k, v) } catch {} }, removeItem: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k) } catch {} } };
+  const sb = on && !badKey ? supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce', storageKey: 'nb-auth', storage: jar } }) : null;
   const $ = i => document.getElementById(i), get = k => { try { return localStorage.getItem(k) } catch { return null } }, set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch {} };
   let user = null, go, ready = new Promise(r => go = r);
   const fail = e => { const m = (e && e.message) || ''; const x = new Error(m); x.code = /quota_exceeded|docs_size/.test(m) ? 'quota_exceeded' : (e && e.code) || 'network'; return x };
@@ -78,45 +81,46 @@
     if (note) note0 = note; else note0 = '';
     let g = $('gate'); if (!g) { g = document.createElement('div'); g.id = 'gate'; document.body.append(g) } document.documentElement.classList.add('gated');
     const up = mode === 'up', kn = $('gnk')?.value || '', ku = $('gun')?.value || '', kp = $('gpw')?.value || '';
-    const goog = t => `<button type="button" class="gbt" data-g="google">${GG}<span>${t}</span></button>${inApp ? '<p class="gerr">ถ้า Google ไม่ให้เข้า ให้เปิดลิงก์นี้ใน Safari หรือ Chrome แทน</p>' : ''}`, err = `<p class="gerr" id="ger" role="alert">${note || ''}</p>`;
+    const goog = t => `<button type="button" class="gbt" data-g="google">${GG}<span>${t}</span></button>${inApp ? '<p class="gerr">ถ้า Google ไม่ให้เข้า ให้เปิดลิงก์นี้ใน Safari หรือ Chrome แทน</p>' : ''}`, mem = `<label class="gsh"><input type="checkbox" id="gme" ${keepMe() ? 'checked' : ''}><span>จดจำฉันไว้ในเครื่องนี้</span></label>`, err = `<p class="gerr" id="ger" role="alert">${note || ''}</p>`;
     g.innerHTML = `<div class="gsc" aria-hidden="true"><img class="ggr" src="img/b_meadow.webp" alt=""><img class="gtr" src="img/t_sakura_c.webp" alt=""><img class="gca" src="img/p_cat-orange_s.webp" alt=""><img class="gdo" src="img/p_dog-shiba_s.webp" alt=""></div>
     <form class="gbx" novalidate><h1>ใต้ร่มไม้</h1><p class="dim">วางแผน จับเวลา แล้วปลูกสวนไปด้วยกัน</p>
-    ${!on || badKey ? `<p class="gerr" role="alert">${badKey ? 'ใส่คีย์ผิดชนิด ต้องใช้ Publishable key หรือ anon key ลบคีย์นี้ออกจากเว็บ แล้วเปลี่ยนคีย์ใหม่ใน Supabase ทันที' : 'ระบบสมาชิกกำลังเตรียมอยู่ ตอนนี้กดลองใช้ก่อนได้เลย'}</p>` : !way ? '<p class="dim" style="margin-top:18px">กำลังโหลด…</p>' : `<div class="gtab" role="group"><button type="button" data-g="in" aria-pressed="${!up}">เข้าสู่ระบบ</button><button type="button" data-g="up" aria-pressed="${up}">สมัครสมาชิก</button></div>
+    ${sb && !badKey && mode === 'adm' ? `<h2 style="margin-top:18px">เจ้าของเว็บ</h2><input id="gun" value="admin" autocomplete="username" hidden><label>รหัสแอดมิน<input id="gpw" type="password" autocomplete="current-password" maxlength="72"></label><label class="gsh"><input type="checkbox" id="gse"> แสดงรหัสผ่าน</label>${mem}${err}<button class="go" id="ggo">เข้าหน้าแอดมิน</button><p class="dim gsm">ใช้รหัสผ่านเดียวกับบัญชีของคุณ</p><button type="button" class="txt" data-g="in">กลับไปหน้าเข้าสู่ระบบ</button></form>` : `${!on || badKey ? `<p class="gerr" role="alert">${badKey ? 'ใส่คีย์ผิดชนิด ต้องใช้ Publishable key หรือ anon key ลบคีย์นี้ออกจากเว็บ แล้วเปลี่ยนคีย์ใหม่ใน Supabase ทันที' : 'ระบบสมาชิกกำลังเตรียมอยู่ ตอนนี้กดลองใช้ก่อนได้เลย'}</p>` : !way ? '<p class="dim" style="margin-top:18px">กำลังโหลด…</p>' : `<div class="gtab" role="group"><button type="button" data-g="in" aria-pressed="${!up}">เข้าสู่ระบบ</button><button type="button" data-g="up" aria-pressed="${up}">สมัครสมาชิก</button></div>
     ${up ? `<label>ชื่อที่อยากให้เรียก<input id="gnk" maxlength="24" autocomplete="nickname" placeholder="เช่น ต้นกล้า"></label>${goog('สมัครด้วย Google')}${err}<p class="dim gsm">ใช้บัญชี Google ยืนยันตัวตน${way.email ? ' แล้วตั้ง @username กับรหัสผ่านในขั้นต่อไป' : ' ไม่ต้องตั้งรหัสผ่าน'}<br>การสมัครถือว่ารับทราบ <a href="privacy.html" target="_blank" rel="noopener">วิธีเก็บและใช้ข้อมูล</a></p>`
-      : way.email ? `<label>@username<input id="gun" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="21" placeholder="เช่น @tonkla"></label><label>รหัสผ่าน<input id="gpw" type="password" autocomplete="current-password" maxlength="72"></label><label class="gsh"><input type="checkbox" id="gse"> แสดงรหัสผ่าน</label>${err}<button class="go" id="ggo">เข้าสู่ระบบ</button><p class="dim gsm" style="margin-top:14px">หรือ</p>${goog('เข้าสู่ระบบด้วย Google')}<p class="dim gsm">ลืมรหัสผ่าน เข้าด้วย Google แล้วตั้งใหม่ได้ที่หน้าโปรไฟล์</p>`
-      : `<p style="margin-top:16px">ยินดีต้อนรับกลับมา สวนของคุณรออยู่</p>${goog('เข้าสู่ระบบด้วย Google')}${err}<p class="dim gsm">ยังไม่มีบัญชี กดแท็บสมัครสมาชิกด้านบน</p>`}`}
-    <button type="button" class="${sb ? 'txt' : 'go'}" data-g="guest">ลองใช้ก่อน ยังไม่สมัคร</button><p class="dim gsm">ข้อมูลจะอยู่ในเครื่องนี้ก่อน สมัครทีหลังแล้วย้ายขึ้นบัญชีให้</p></form>`;
-    if ($('gnk')) $('gnk').value = kn; if ($('gun')) { $('gun').value = ku; $('gpw').value = kp } ways();
+      : way.email ? `<label>@username<input id="gun" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="21" placeholder="เช่น @tonkla"></label><label>รหัสผ่าน<input id="gpw" type="password" autocomplete="current-password" maxlength="72"></label><label class="gsh"><input type="checkbox" id="gse"> แสดงรหัสผ่าน</label>${mem}${err}<button class="go" id="ggo">เข้าสู่ระบบ</button><p class="dim gsm" style="margin-top:14px">หรือ</p>${goog('เข้าสู่ระบบด้วย Google')}<p class="dim gsm">ลืมรหัสผ่าน เข้าด้วย Google แล้วตั้งใหม่ได้ที่ ตั้งค่า > จัดการบัญชี</p>`
+      : `<p style="margin-top:16px">ยินดีต้อนรับกลับมา สวนของคุณรออยู่</p>${mem}${goog('เข้าสู่ระบบด้วย Google')}${err}<p class="dim gsm">ยังไม่มีบัญชี กดแท็บสมัครสมาชิกด้านบน</p>`}`}
+    <button type="button" class="${sb ? 'txt' : 'go'}" data-g="guest">ลองใช้ก่อน ยังไม่สมัคร</button><p class="dim gsm">ข้อมูลจะอยู่ในเครื่องนี้ก่อน สมัครทีหลังแล้วย้ายขึ้นบัญชีให้</p>${sb && way ? '<button type="button" class="txt gow" data-g="adm">เจ้าของเว็บ</button>' : ''}</form>`}`;
+    if ($('gnk')) $('gnk').value = kn; if ($('gun')) { if (mode !== 'adm') $('gun').value = ku === 'admin' ? '' : ku; $('gpw').value = kp } ways();
   }
-  document.addEventListener('click', e => { const b = e.target.closest?.('[data-g]'); if (!b) return; if (b.dataset.g === 'google') { const nk = $('gnk')?.value.trim(); if (mode === 'up' && $('gnk') && !nk) { $('ger').textContent = 'ใส่ชื่อที่อยากให้เรียกก่อนนะ'; $('gnk').focus(); return } b.disabled = true; set('nb-guest', null); set('nb-nick', nk || null); sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } }).then(({ error }) => { if (error) { b.disabled = false; $('ger').textContent = TH(error) } }); return } if (b.dataset.g === 'guest') { set('nb-guest', '1'); close(); go(); return } mode = b.dataset.g; gate() });
-  document.addEventListener('change', e => { if (e.target.id === 'gse') $('gpw').type = e.target.checked ? 'text' : 'password' });
+  document.addEventListener('click', e => { const b = e.target.closest?.('[data-g]'); if (!b) return; if (b.dataset.g === 'google') { const nk = $('gnk')?.value.trim(); if (mode === 'up' && $('gnk') && !nk) { $('ger').textContent = 'ใส่ชื่อที่อยากให้เรียกก่อนนะ'; $('gnk').focus(); return } b.disabled = true; set('nb-guest', null); set('nb-nick', nk || null); sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } }).then(({ error }) => { if (error) { b.disabled = false; $('ger').textContent = TH(error) } }); return } if (b.dataset.g === 'guest') { set('nb-guest', '1'); close(); go(); return } if ($('gpw')) $('gpw').value = ''; mode = b.dataset.g; gate(); if (mode === 'adm') $('gpw')?.focus() });
+  document.addEventListener('change', e => { if (e.target.id === 'gme') set('nb-mem', e.target.checked ? null : '0'); if (e.target.id === 'gse') $('gpw').type = e.target.checked ? 'text' : 'password' });
   document.addEventListener('submit', async e => {
     if (!e.target.classList.contains('gbx')) return; e.preventDefault(); if (!sb) return; if (!$('ggo')) { document.querySelector('.gbt')?.click(); return }
     const err = t => $('ger').textContent = t, un = $('gun').value.trim().replace(/^@/, '').toLowerCase(), pw = $('gpw').value, b = $('ggo');
     if (un.includes('@')) return err('ใส่ @username ไม่ใช่อีเมลนะ'); if (!un || !pw) return err('ใส่ @username กับรหัสผ่านก่อนนะ');
     b.disabled = true; err('');
     try {
-      const { data, error } = await sb.rpc('username_login', { name: un, pass: pw }); if (error) throw error;
-      if (!data?.email) throw { message: data?.error === 'too_many' ? 'too_many' : 'invalid login' };
+      const adm = mode === 'adm', { data, error } = await (adm ? sb.rpc('admin_login', { pass: pw }) : sb.rpc('username_login', { name: un, pass: pw })); if (error) throw error;
+      if (!data?.email) { if (adm && data?.error !== 'too_many') return err('รหัสไม่ถูกต้อง'), b.disabled = false; throw { message: data?.error === 'too_many' ? 'too_many' : 'invalid login' } }
       const r = await sb.auth.signInWithPassword({ email: data.email, password: pw }); if (r.error) throw r.error;
-      set('nb-guest', null); location.replace(location.origin + location.pathname);
+      set('nb-guest', null); if (adm) set('nb-go', '1'); location.replace(location.origin + location.pathname);
     } catch (x) { err(TH(x)); b.disabled = false }
   });
 
+  const wipe = () => { try { for (const k of Object.keys(localStorage)) if (k.startsWith('study.') || k.startsWith('nb-')) localStorage.removeItem(k); jar.removeItem('nb-auth') } catch {} };
   async function start() {
-    if (get('nb-guest') && !get('nb-auth')) return go();
+    if (!keepMe() && !jar.getItem('nb-auth') && !/[?&]code=/.test(location.search)) { let q = {}; try { q = JSON.parse(get('study.Q') || '{}') } catch {} if (!Object.keys(q).length && get('study.uid')) { wipe(); set('nbseen', '1'); set('nb-mem', '0') } }
+    if (get('nb-guest') && !jar.getItem('nb-auth')) return go();
     if (!sb) return gate();
     const { data, error } = await sb.auth.getSession();
-    if (data?.session) { user = data.session.user; set('nbseen', '1'); return go() }
+    if (data?.session) { user = data.session.user; set('nbseen', '1'); if (keepMe()) try { navigator.storage?.persist?.().catch(() => {}) } catch {} return go() }
     /* ออฟไลน์แต่เคยเข้าแล้ว: ใช้ข้อมูลในเครื่องไปก่อน */
     if (get('study.uid') && (error?.name === 'AuthRetryableFetchError' || !navigator.onLine)) return go();
     const er = new URLSearchParams(location.search + '&' + location.hash.slice(1)).get('error_description');
     if (er) { history.replaceState(null, '', location.pathname); return gate(/banned/i.test(er) ? TH({ message: er }) : /denied|cancel/i.test(er) ? 'ยกเลิกการเข้าด้วย Google แล้ว' : 'เข้าด้วย Google ไม่สำเร็จ ลองใหม่อีกครั้ง') }
     gate(get('study.uid') ? 'หมดเวลาเข้าสู่ระบบ เข้าใหม่อีกครั้ง ข้อมูลยังอยู่' : '');
   }
-  const wipe = () => { try { for (const k of Object.keys(localStorage)) if (k.startsWith('study.') || k.startsWith('nb-')) localStorage.removeItem(k) } catch {} };
   window.WEB = {
-    on: !!sb, email: () => user?.email || '', since: () => user?.created_at || '', google: () => user?.app_metadata?.provider === 'google', login: m => { mode = m || 'in'; gate() }, nick: () => { const n = get('nb-nick'); set('nb-nick', null); return n }, err: TH,
+    on: !!sb, email: () => user?.email || '', since: () => user?.created_at || '', google: () => user?.app_metadata?.provider === 'google', login: m => { mode = m || 'in'; gate() }, nick: () => { const n = get('nb-nick'); set('nb-nick', null); return n }, err: TH, go: () => { const g = get('nb-go'); set('nb-go', null); return g },
     async out() { try { await sb.auth.signOut({ scope: 'local' }) } catch {} wipe(); location.reload() },
     async rpc(f, a) { const { data, error } = await sb.rpc(f, a || {}); if (error) throw error; return data },
     async uname() { const { data, error } = await sb.from('profiles').select('username').maybeSingle(); if (error) throw error; return data?.username || '' },
