@@ -242,6 +242,7 @@ section .gro{margin-top:8px}fieldset{border:0;padding:0;margin:12px 0 0;min-widt
 @media(min-width:700px){.scene{aspect-ratio:16/10}}
 .sv{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--dim);margin-top:4px}.sv::before{content:"";width:8px;height:8px;border-radius:50%;background:#d2d2d6}.sv.ok::before{background:#5fd492}.sv.no::before{background:#ffc46b}
 .out{display:block;margin:18px auto 8px;min-height:48px;padding:8px 28px!important;color:#ff7b7b!important;font-weight:600}
+#upb{position:fixed;z-index:19;left:50%;translate:-50% 0;top:calc(10px + env(safe-area-inset-top,0px));min-height:46px;padding:8px 22px;background:#fff;color:#1d1d1f;font-weight:600;box-shadow:0 8px 26px #0008;white-space:nowrap}
 /* โปรไฟล์ */
 #navme{display:block;width:32px;line-height:0}#nav [data-v=me][aria-current] #navme .ava{outline:2.5px solid #fff;outline-offset:1.5px}
 @media(max-height:500px){#nav div{gap:0!important}#nav button,#nav [aria-current=page]{height:min(44px,calc((100dvh - 34px)/8))!important;min-height:0!important}#navme{width:26px}}
@@ -1157,6 +1158,16 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rcT)rcNow(
 
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,sel,range,fin,rd,dr,form:form&&{kind:form.kind,id:form.id,o:{...form.o,...vals()}}}));
+/* เช็กเวอร์ชันใหม่ตอนเปิด กลับมาที่แอป และทุก 5 นาที ถ้าไม่ได้ทำอะไรค้างอยู่จะโหลดใหม่ให้เลย */
+const BUILD='aaeb009b90';let upV=null,upAt=0;
+const upSafe=()=>!T&&!$('dlg').open&&!$('cel')&&!$('wkc')&&!qz&&!drag&&!rcT&&!prT&&!busy&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!$('gate');
+async function upGo(){try{await fetch(location.pathname,{cache:'reload'});await fetch('version.json',{cache:'reload'})}catch{}location.reload()}
+async function upCheck(){
+  if(Date.now()-upAt<20000||document.hidden)return;upAt=Date.now();
+  try{const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;if(!v||v===BUILD)return;upV=v}catch{return}
+  let tried=null;try{tried=sessionStorage.getItem('nbup');if(tried!==upV&&upSafe()){sessionStorage.setItem('nbup',upV);return upGo()}}catch{}
+  if(!$('upb')){const b=document.createElement('button');b.id='upb';b.textContent='มีเวอร์ชันใหม่ แตะเพื่ออัปเดต';b.onclick=()=>{b.disabled=true;b.textContent='กำลังอัปเดต…';if(rcT)rcNow();upGo()};document.body.append(b)}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(upCheck,600)});addEventListener('pageshow',e=>{if(e.persisted)setTimeout(upCheck,600)});setInterval(upCheck,300000);setTimeout(upCheck,2500);
 const boot=d=>{paint();if(d?.tab){({tab,sel,range,fin}=d);rd=d.rd||today();dr={...dr,...d.dr}}draw();if(d?.form)open(d.form.kind,d.form.id,d.form.o);tick();connect()};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
