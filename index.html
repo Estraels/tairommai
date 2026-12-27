@@ -241,7 +241,9 @@ section .gro{margin-top:8px}fieldset{border:0;padding:0;margin:12px 0 0;min-widt
 .its img{height:78px;max-width:100%;object-fit:contain}.kd{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:10px}.kd button{flex:none}.tr0{object-fit:contain;max-height:150px}.row1 .tr0{height:72px}
 @media(min-width:700px){.scene{aspect-ratio:16/10}}
 /* โปรไฟล์ */
-.ava{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:linear-gradient(160deg,#cfe6f5,#a9d29a)}.ava img{width:92%;height:92%;object-fit:contain}.ava .lt{width:80%}.avb{padding:3px!important;background:#fff!important}
+#navme{display:block;width:32px;line-height:0}#nav [data-v=me][aria-current] #navme .ava{outline:2.5px solid #fff;outline-offset:1.5px}
+@media(max-height:500px){#nav div{gap:0!important}#nav button,#nav [aria-current=page]{height:min(44px,calc((100dvh - 34px)/8))!important;min-height:0!important}#navme{width:26px}}
+.ava{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:linear-gradient(160deg,#cfe6f5,#a9d29a)}.ava img{width:92%;height:92%;object-fit:contain}.ava .lt{width:80%}
 .pf{background:var(--card);border:1px solid #ffffff26;border-radius:22px;overflow:hidden;padding:0 16px 18px}.pcv{position:relative;height:190px;margin:0 -16px;background-size:cover;background-position:50% 100%;display:flex;align-items:flex-end;justify-content:center;gap:14px;padding-bottom:26px;overflow:hidden}.pcv>*{position:relative}.pcv .pg{position:absolute;left:50%;bottom:0;translate:-50% 0;height:245px;min-width:100%;object-fit:cover;object-position:50% 100%;max-width:none}.pcv .tr0{width:auto;height:150px;max-width:52%}.pcv .pp{width:44px}.pcv.night>*{filter:brightness(.66) saturate(.75) hue-rotate(12deg)}.pcv.dusk>*{filter:brightness(.92) sepia(.18)}
 .phd{display:flex;justify-content:space-between;align-items:flex-end;margin-top:-38px;margin-bottom:10px;position:relative}.phd .ava{width:92px;border:4px solid #55555a}.pf h1{overflow-wrap:anywhere}.pbi{overflow-wrap:anywhere;white-space:pre-line;margin:4px 0}
 .pst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px;text-align:center}.pst div{background:var(--soft);border-radius:16px;padding:10px 4px;min-width:0}.pst b{display:block;font-size:17px;font-weight:600;overflow-wrap:anywhere}.pst .dim{font-size:13px}
@@ -261,6 +263,7 @@ section .gro{margin-top:8px}fieldset{border:0;padding:0;margin:12px 0 0;min-widt
 <button data-a="tab" data-v="stat" title="สถิติ" aria-label="สถิติ"><svg viewBox="0 0 24 24"><path d="M4 21V11M12 21V4M20 21v-7M2 21h20"/></svg>สถิติ</button>
 <button data-a="tab" data-v="tree" title="สวน" aria-label="สวนและเหรียญรางวัล"><svg viewBox="0 0 24 24"><path d="M12 21v-9M12 14c0-5 3-8 8-8 0 5-3 8-8 8zM12 12c0-4-3-7-8-7 0 4 3 7 8 7zM7 21h10"/></svg>สวน</button>
 <button data-a="tab" data-v="subj" title="วิชา" aria-label="วิชา"><svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg>วิชา</button>
+<button data-a="tab" data-v="me" title="โปรไฟล์" aria-label="โปรไฟล์"><span id="navme"></span>โปรไฟล์</button>
 </div></nav>
 <dialog id="dlg"><form id="frm" novalidate></form></dialog>
 <div id="toast" role="status" hidden></div>
@@ -823,7 +826,7 @@ const nextUp=()=>all('plan').filter(p=>p.date===today()&&!p.done&&inTerm(p)&&!S[
 function vHome(){
   const t=today(),ss=subs();if(hf&&!ss.some(x=>x.id===hf))hf='';const ok=x=>!hf||x.sub===hf,sa=all('ses').filter(inTerm),se=sa.filter(ok),ps=all('plan').filter(p=>inTerm(p)&&!S[p.sub].off&&ok(p));
   const by={};for(const x of se)by[x.date]=(by[x.date]||0)+x.sec;const on=k=>by[k]||0;
-  const head=`<div class="top"><div class="in row"><div><h1>${S.cfg?.nick?'สวัสดี '+E(S.cfg.nick):'ภาพรวม'}</h1><p class="dim">${th(t,{weekday:'long',day:'numeric',month:'long'})}${term()?' · '+E(term().name):''}</p></div><div class="row">${isAdm?'<button class="rank" data-a="tab" data-v="adm">แอดมิน</button>':''}<button class="ico avb" data-a="tab" data-v="me" aria-label="โปรไฟล์">${avPic()}</button><button class="ico" data-a="theme" aria-label="เปลี่ยนสีเด่น"><span class="sw"></span></button>${ss.length?'<button class="go" data-a="newplan">เพิ่มแผน</button>':''}</div></div></div>`;
+  const head=`<div class="top"><div class="in row"><div><h1>${S.cfg?.nick?'สวัสดี '+E(S.cfg.nick):'ภาพรวม'}</h1><p class="dim">${th(t,{weekday:'long',day:'numeric',month:'long'})}${term()?' · '+E(term().name):''}</p></div><div class="row">${isAdm?'<button class="rank" data-a="tab" data-v="adm">แอดมิน</button>':''}<button class="ico" data-a="theme" aria-label="เปลี่ยนสีเด่น"><span class="sw"></span></button>${ss.length?'<button class="go" data-a="newplan">เพิ่มแผน</button>':''}</div></div></div>`;
   if(!ss.length)return head+`<section class="in">${needSub()}</section>`;
   const now=on(t),g=goal(),pc=Math.round(now/60/g*100),q=Math.min(1,now/60/g),tp=ps.filter(p=>p.date===t),dn=tp.filter(p=>p.done).length,late=ps.filter(p=>p.date<t&&!p.done).length,nx=nextUp();
   let st=0;for(let k=now?t:add(t,-1);on(k);k=add(k,-1))st++;
@@ -958,7 +961,7 @@ function draw(){
   $('app').classList.toggle('enter',enter);
   $('app').innerHTML={me:vMe,home:vHome,rec:vRec,tree:vTree,adm:vAdm,plan:vPlan,time:vTime,stat:vStat,subj:vSubj}[tab]();
   for(const b of $('nav').querySelectorAll('button'))b.dataset.v===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
-  $('sync').textContent=msg;
+  $('sync').textContent=msg;const av=avPic();if(draw.av!==av)$('navme').innerHTML=draw.av=av;
   if(enter&&tab==='home')count();enter=false;if($('wld'))attach();document.documentElement.classList.toggle('lock',full||!!$('gread')||!!$('cel')||!!$('wkc'));setTimeout(()=>{qRun();celRun();letRun()});
   if(a&&!f.isConnected)for(const b of $('app').querySelectorAll('[data-a]'))if(b.dataset.a===a&&b.dataset.v===v){b.focus({preventScroll:true});break}}
 function toast(t,fn,lb){undoFn=fn||null;const b=$('toast');b.textContent=t;b.style.paddingInlineEnd=fn?'':'16px';if(fn){const u=document.createElement('button');u.textContent=lb||'เลิกทำ';u.dataset.a='undo';b.append(u)}b.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>b.hidden=true,6000)}
