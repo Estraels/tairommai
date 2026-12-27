@@ -250,6 +250,7 @@ section .gro{margin-top:8px}fieldset{border:0;padding:0;margin:12px 0 0;min-widt
 #mnt{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:24px;background:#3a3a3df7;text-align:center;overflow:auto}#mnt>div{max-width:360px}#mnt .mcat{width:120px;margin:0 auto 12px}#mnt .mcat>*{display:block;margin:auto;max-width:100%}#mnt button{display:block;width:100%;min-height:52px;margin-top:16px}.rpl{padding-left:12px;border-left:3px solid var(--acc);margin-top:8px}.sbh{font-size:15px;font-weight:600;margin:18px 0 8px}.sbs{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;align-items:end;text-align:center;font-size:11px}.sbs div{display:grid;justify-items:center;align-content:end;gap:3px}.sbs i{width:100%;max-width:22px;border-radius:5px 5px 2px 2px;background:#ffffff59}.sbs i.on{background:var(--acc)}.sbs b{font-weight:600}.sbs em{font-style:normal;height:1.4em;color:#9be3b8}
 @media(min-width:900px){.adg{columns:2;column-gap:14px}.adg>section{break-inside:avoid;margin-top:0!important;margin-bottom:14px!important}}
 #nav [hidden]{display:none!important}#navadm{position:relative}#navadm.dot::after{content:"";position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:#ff6b6b;border:2px solid #55555a}@media(max-height:560px){#nav.ten div{gap:0!important}#nav.ten button,#nav.ten [aria-current=page]{height:min(44px,calc((100dvh - 34px)/10))!important;min-height:0!important}}
+.gbx .gow{position:absolute;top:18px;right:18px;width:auto;min-height:44px;margin:0;padding:6px 14px 6px 10px;display:flex;align-items:center;gap:6px;border-radius:99px;font-size:14px;background:#ffffff1f}.gow svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}
 #navfr{position:relative}#navfr.dot::after{content:"";position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:#ff6b6b;border:2px solid #55555a}@media(prefers-reduced-motion:reduce){.fra.on{animation:none}}
 /* โปรไฟล์ */
 #navme{display:block;width:32px;line-height:0}#nav [data-v=me][aria-current] #navme .ava{outline:2.5px solid #fff;outline-offset:1.5px}
@@ -281,7 +282,7 @@ section .gro{margin-top:8px}fieldset{border:0;padding:0;margin:12px 0 0;min-widt
 </div></nav>
 <dialog id="dlg"><form id="frm" novalidate></form></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="config.js"></script><script src="supabase.js"></script><script src="cloud.js?v=a9c5300d"></script>
+<script src="config.js"></script><script src="supabase.js"></script><script src="cloud.js?v=151b292f"></script>
 <script>
 {
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -1324,7 +1325,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rcT)rcNow(
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,sel,range,fin,rd,dr,form:form&&{kind:form.kind,id:form.id,o:{...form.o,...vals()}}}));
 /* เช็กเวอร์ชันใหม่ตอนเปิด กลับมาที่แอป และทุก 5 นาที ถ้าไม่ได้ทำอะไรค้างอยู่จะโหลดใหม่ให้เลย */
-const BUILD='0e469ca5dd';let upV=null,upAt=0;
+const BUILD='e885e85893';let upV=null,upAt=0;
 const upSafe=()=>!T&&!$('dlg').open&&!$('cel')&&!$('wkc')&&!qz&&!drag&&!rcT&&!prT&&!busy&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!$('gate');
 async function upGo(){try{await fetch(location.pathname,{cache:'reload'});await fetch('version.json',{cache:'reload'})}catch{}location.reload()}
 async function upCheck(){
