@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <title>ใต้ร่มไม้</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script>/* ย้ายบ้านแล้ว: เปิดจากลิงก์เก่าให้พาไปลิงก์ใหม่ ยกเว้นเครื่องที่ยังมีข้อมูลค้าง (จับเวลาอยู่ ยังไม่ส่งขึ้นบัญชี หรือร่าง Recap) ให้ใช้ที่เดิมจนเสร็จก่อน */
+if(location.hostname==="estraels.github.io"){let k=false;try{const g=n=>JSON.parse(localStorage.getItem("study."+n)||"null"),z=n=>Object.keys(g(n)||{}).length>0,y=new Date(Date.now()-2*864e5).toISOString().slice(0,10);k=!!g("T")||z("Q")||!g("uid")&&z("S")||Object.keys(g("dr")||{}).some(d=>d>=y)}catch{}if(!k)location.replace("https://tairommai.pages.dev/"+location.search+location.hash)}</script>
 <meta name="description" content="วางแผนอ่านหนังสือ จับเวลา ทำแฟลชการ์ด นับถอยหลังวันสอบ และปลูกสวนไปด้วยกัน">
 <meta property="og:type" content="website"><meta property="og:site_name" content="ใต้ร่มไม้"><meta property="og:title" content="ใต้ร่มไม้"><meta property="og:description" content="วางแผนอ่านหนังสือ จับเวลา ทำแฟลชการ์ด นับถอยหลังวันสอบ และปลูกสวนไปด้วยกัน"><meta property="og:locale" content="th_TH">
-<meta property="og:image" content="https://estraels.github.io/tairommai/og-1.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="สวนในแอปใต้ร่มไม้ มีต้นซากุระกับสัตว์เลี้ยง"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://tairommai.pages.dev/og-1.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="สวนในแอปใต้ร่มไม้ มีต้นซากุระกับสัตว์เลี้ยง"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2f2f32"><script>try{const t=JSON.parse(localStorage.getItem("study.pref")||"{}").th;if(t==="l"||t==="a"&&matchMedia("(prefers-color-scheme:light)").matches){document.documentElement.classList.add("light");document.querySelector("meta[name=theme-color]").content="#e6ebef"}}catch{}</script>
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ใต้ร่มไม้"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="icon" href="icon5-64.png"><link rel="apple-touch-icon" href="icon5-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1579,7 +1581,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rcT)rcNow(
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,sel,range,fin,rd,dr,form:form&&{kind:form.kind,id:form.id,o:{...form.o,...vals()}}}));
 /* เช็กเวอร์ชันใหม่ตอนเปิด กลับมาที่แอป และทุก 5 นาที ถ้าไม่ได้ทำอะไรค้างอยู่จะโหลดใหม่ให้เลย */
-const BUILD='cb6cce2901';let upV=null,upAt=0;
+const BUILD='7b12fb7c1e';let upV=null,upAt=0;
 const upSafe=()=>!T&&!$('dlg').open&&!$('cel')&&!$('wkc')&&!qz&&!drag&&!rcT&&!prT&&!busy&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!$('gate');
 async function upGo(){try{await fetch(location.pathname,{cache:'reload'});await fetch('version.json',{cache:'reload'})}catch{}location.reload()}
 async function upCheck(){
