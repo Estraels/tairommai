@@ -348,7 +348,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 @media(max-width:359px){.seg button,.csp button{font-size:min(12px,calc(12px*var(--fs,1)));padding-inline:0}}@media(orientation:landscape) and (max-height:500px){.dco .seg button{font-size:11px;padding-inline:0}}
 @media(orientation:landscape) and (max-height:500px){.csh{padding-right:calc(16px + env(safe-area-inset-right,0px))}.gbar{padding-inline:calc(14px + env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-right,0px))}.dsc{margin-top:0}.ph .phh{left:calc(14px + env(safe-area-inset-left,0px));right:calc(14px + env(safe-area-inset-right,0px))}}
 /* ปุ่มแชทมุมขวาล่างทุกหน้า ซ่อนตอนจับเวลา จัดสวน สวนเต็มจอ ทวนการ์ด และพิมพ์: แจ้งปัญหา / เสนอไอเดีย */
-#fab{position:fixed;right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:2;width:58px;height:58px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--act);color:var(--ont);box-shadow:0 8px 24px #0007;transition:translate .45s cubic-bezier(.2,.9,.3,1),scale .2s,box-shadow .2s;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;scroll-margin:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#fab{position:fixed;right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:2;width:58px;height:58px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--act);color:var(--ont);box-shadow:0 8px 24px #0007;transition:translate .55s cubic-bezier(.22,1,.36,1),scale .2s,box-shadow .2s;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;scroll-margin:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #fab.fre{inset:0 auto auto 0}#fab.drg{transition:scale .2s,box-shadow .2s;scale:1.1;box-shadow:0 16px 36px #0009;cursor:grabbing}#fab.now{transition:none}
 #fab[hidden],html:has(#app :is(input,textarea):focus) #fab{display:none}
 #fab svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1377,16 +1377,17 @@ function ghost(){
   const v=d.querySelectorAll('input:not([type=file]),textarea,select');g.querySelectorAll('input:not([type=file]),textarea,select').forEach((e,i)=>{e.value=v[i].value;e.checked=v[i].checked});
   document.body.append(b,g);g.scrollTop=d.scrollTop;const o={duration:360,easing:'cubic-bezier(.4,0,.7,.6)',fill:'forwards'},end=()=>{b.remove();g.remove()};
   b.animate([{opacity:1},{opacity:0}],o);g.animate([{opacity:1,transform:'none'},sheet?{opacity:1,transform:'translateY(100%)'}:{opacity:0,transform:'translateY(10px) scale(.97)'}],o).onfinish=end;setTimeout(end,650)}
-/* ลากปุ่มแชทไปวางตรงไหนก็ได้ จำตำแหน่งไว้ในเครื่องเป็นสัดส่วนของจอ ไม่ให้ทับเมนูหรือหลุดจอ */
+/* ลากปุ่มแชทได้ทั่วจอ ปล่อยแล้วไหลไปเกาะขอบที่ใกล้ที่สุด จำตำแหน่งไว้ในเครื่องเป็นสัดส่วนของจอ ไม่ให้ทับเมนูหรือหลุดจอ */
 {const f=$('fab');let g=null,skip=false,px=0,py=0;
 const box=()=>{const c=getComputedStyle(f),m=k=>8+(parseFloat(c['scrollMargin'+k])||0),n=$('nav').getBoundingClientRect(),b={l:m('Left'),t:m('Top'),r:document.documentElement.clientWidth-58-m('Right'),b:innerHeight-58-m('Bottom')};if(n.width>n.height)b.b=Math.min(b.b,n.top-66);else if(n.width)b.l=Math.max(b.l,n.right+8);return b};
 const cl=(v,a,b)=>Math.max(a,Math.min(Math.max(a,b),v)),put=(x,y,b=box())=>{px=cl(x,b.l,b.r);py=cl(y,b.t,b.b);f.classList.add('fre');f.style.translate=`${px}px ${py}px`};
-const back=()=>{const p=LS.get('fab',null);if(!p||g||!Number.isFinite(p.x)||!Number.isFinite(p.y))return;const b=box();f.classList.add('now');put(b.l+p.x*(b.r-b.l),b.t+p.y*(b.b-b.t),b);f.offsetWidth;f.classList.remove('now')};
+const edge=(x,y,b)=>{x=cl(x,b.l,b.r);y=cl(y,b.t,b.b);const d=[x-b.l,b.r-x,y-b.t,b.b-y],m=Math.min(...d);if(m===d[0])x=b.l;else if(m===d[1])x=b.r;else if(m===d[2])y=b.t;else y=b.b;put(x,y,b)};
+const back=()=>{const p=LS.get('fab',null);if(!p||g||!Number.isFinite(p.x)||!Number.isFinite(p.y))return;const b=box();f.classList.add('now');edge(b.l+p.x*(b.r-b.l),b.t+p.y*(b.b-b.t),b);f.offsetWidth;f.classList.remove('now')};
 f.addEventListener('pointerdown',e=>{if(e.button||g)return;skip=false;const q=f.getBoundingClientRect();g={id:e.pointerId,sx:e.clientX,sy:e.clientY,x:q.left,y:q.top,b:box(),h:[]};try{f.setPointerCapture(e.pointerId)}catch{}});
 f.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.sx,dy=e.clientY-g.sy;if(!g.on){if(Math.hypot(dx,dy)<7)return;g.on=skip=true;f.classList.add('drg')}g.h.push([e.timeStamp,e.clientX,e.clientY]);if(g.h.length>6)g.h.shift();put(g.x+dx,g.y+dy,g.b)});
 const up=e=>{if(!g||e.pointerId!==g.id)return;const d=g;g=null;if(!d.on)return;f.classList.remove('drg');
-  /* ปล่อยแล้วไหลต่อเล็กน้อยตามแรงปัด */
-  const a=d.h[0],z=d.h[d.h.length-1],t=z[0]-a[0],k=t>0&&e.timeStamp-z[0]<60&&e.type==='pointerup'&&!matchMedia('(prefers-reduced-motion:reduce)').matches?110/t:0,b=box();put(px+(z[1]-a[1])*k,py+(z[2]-a[2])*k,b);
+  /* ดูแรงปัดด้วยว่ากำลังไปทางขอบไหน */
+  const a=d.h[0],z=d.h[d.h.length-1],t=z[0]-a[0],k=t>0&&e.timeStamp-z[0]<60&&e.type==='pointerup'&&!matchMedia('(prefers-reduced-motion:reduce)').matches?110/t:0,b=box();edge(px+(z[1]-a[1])*k,py+(z[2]-a[2])*k,b);
   LS.set('fab',{x:(px-b.l)/Math.max(1,b.r-b.l),y:(py-b.t)/Math.max(1,b.b-b.t)})};
 f.addEventListener('pointerup',up);f.addEventListener('pointercancel',up);f.addEventListener('dragstart',e=>e.preventDefault());
 f.addEventListener('click',e=>{if(skip&&e.detail){e.stopPropagation();e.preventDefault()}skip=false});
@@ -1606,7 +1607,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rcT)rcNow(
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,sel,range,fin,rd,dr,form:form&&{kind:form.kind,id:form.id,o:{...form.o,...vals()}}}));
 /* เช็กเวอร์ชันใหม่ตอนเปิด กลับมาที่แอป และทุก 5 นาที ถ้าไม่ได้ทำอะไรค้างอยู่จะโหลดใหม่ให้เลย */
-const BUILD='c05ed841fd';let upV=null,upAt=0;
+const BUILD='64966b7b37';let upV=null,upAt=0;
 const upSafe=()=>!T&&!$('dlg').open&&!$('cel')&&!$('wkc')&&!qz&&!drag&&!rcT&&!prT&&!busy&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!$('gate');
 async function upGo(){try{await fetch(location.pathname,{cache:'reload'});await fetch('version.json',{cache:'reload'})}catch{}location.reload()}
 async function upCheck(){
