@@ -30,6 +30,11 @@ begin
   if tg_op = 'INSERT' and (select count(*) from public.docs d where d.user_id = new.user_id and d.box = new.box) >= (case when new.box = 'bk' then 6 else 8000 end) then
     raise exception 'quota_exceeded';
   end if;
+  -- รวมไม่เกิน 30 MB ต่อบัญชี กันคนเดียวทำฐานข้อมูลเต็ม เช็กเฉพาะรายการใหญ่กว่า 2 KB ให้การบันทึกปกติไม่ช้า
+  if new.box = 'main' and pg_catalog.pg_column_size(new.data) > 2000
+     and (select coalesce(sum(pg_catalog.pg_column_size(d.data)), 0) from public.docs d where d.user_id = new.user_id and d.box = 'main' and d.id <> new.id) + pg_catalog.pg_column_size(new.data) > 30000000 then
+    raise exception 'quota_exceeded';
+  end if;
   return new;
 end $$;
 revoke all on function public.docs_guard() from public, anon, authenticated;
@@ -37,9 +42,12 @@ drop trigger if exists docs_guard on public.docs;
 create trigger docs_guard before insert or update on public.docs for each row execute function public.docs_guard();
 
 -- ผู้ใช้ลบบัญชีตัวเอง ข้อมูลทั้งหมดหายตามไปด้วย
-create or replace function public.delete_me() returns void language sql security definer set search_path = '' as $$
+-- บัญชีที่ถูกระงับลบตัวเองไม่ได้ ไม่งั้นลบแล้วสมัครใหม่ด้วย Google เดิมเพื่อหนีการระงับได้
+create or replace function public.delete_me() returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.not_banned() then raise exception 'user_banned'; end if;
   delete from auth.users where id = auth.uid();
-$$;
+end $$;
 revoke all on function public.delete_me() from public, anon;
 grant execute on function public.delete_me() to authenticated;
 
