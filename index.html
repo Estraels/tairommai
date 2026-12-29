@@ -1177,11 +1177,13 @@ function vRec(){
 let h1='7',h2='30';
 const segs=(a,cur,l)=>`<div class="seg">${l.map(([v,n])=>`<button data-a="${a}" data-v="${v}" aria-pressed="${cur===v}">${n}</button>`).join('')}</div>`;
 const nextUp=()=>all('plan').filter(p=>p.date===today()&&!p.done&&inTerm(p)&&!S[p.sub].off&&(!hf||p.sub===hf)).sort((a,b)=>a.at-b.at)[0];
+/* ทางลัดส่งความเห็น ท้ายหน้าแรก */
+const fbLink=()=>WEB.email()?'<div class="in" style="text-align:center;margin-top:8px"><button class="txt" data-a="fb">แจ้งปัญหา / เสนอไอเดีย</button></div>':'';
 function vHome(){
   const t=today(),ss=subs();if(hf&&!ss.some(x=>x.id===hf))hf='';const ok=x=>!hf||x.sub===hf,sa=all('ses').filter(inTerm),se=sa.filter(ok),ps=all('plan').filter(p=>inTerm(p)&&!S[p.sub].off&&ok(p));
   const by={};for(const x of se)by[x.date]=(by[x.date]||0)+x.sec;const on=k=>by[k]||0;
   const head=`<div class="top"><div class="in row"><div><h1>${S.cfg?.nick?'สวัสดี '+E(S.cfg.nick):'ภาพรวม'}</h1><p class="dim">${th(t,{weekday:'long',day:'numeric',month:'long'})}${term()?' · '+E(term().name):''}</p><span id="sv" class="sv ${svT()[1]}">${svT()[0]}</span></div><div class="row">${isAdm?'<button class="rank" data-a="tab" data-v="adm">แอดมิน'+(fbNew()?` · ${fbNew()} ข้อความ`:'')+'</button>':''}<button class="ico acb" data-a="theme" aria-label="เปลี่ยนสีเด่น"><span class="sw"></span></button>${ss.length?'<button class="go" data-a="newplan">เพิ่มแผน</button>':''}</div></div></div>`;
-  if(!ss.length)return head+`${noteNow()?`<div class="in bento">${noteCard()}</div>`:''}<section class="in">${needSub()}</section>`;
+  if(!ss.length)return head+`${noteNow()?`<div class="in bento">${noteCard()}</div>`:''}<section class="in">${needSub()}</section>${fbLink()}`;
   const now=on(t),g=goal(),pc=Math.round(now/60/g*100),q=Math.min(1,now/60/g),tp=ps.filter(p=>p.date===t),dn=tp.filter(p=>p.done).length,late=ps.filter(p=>p.date<t&&!p.done).length,nx=nextUp();
   let st=0;for(let k=now?t:add(t,-1);on(k);k=add(k,-1))st++;
   const n=+h1,days=Array.from({length:n},(_,i)=>add(t,i-n+1));let c=0;const cum=days.map(k=>c+=on(k)),tot=c,prev=days.reduce((a,k)=>a+on(add(k,-n)),0),pts=cum.map((v,i)=>`${i*100/(n-1)},${54-v/Math.max(1,tot)*46}`).join(' ');
@@ -1209,7 +1211,7 @@ function vHome(){
   <div class="card w now1" style="--i:9;display:flex;flex-direction:column"><div class="row"><div><h2>${T?.brk?'กำลังพัก':mark(cur)}</h2><p class="dim">${T?.brk?'พักสายตาก่อน':tpc?E(tpc):T?'กำลังจับเวลา':'กดเล่นเพื่อเริ่มอ่าน'}</p></div><span class="num" id="face" style="font-size:calc(26px*var(--fs,1));font-variant-numeric:tabular-nums">${face()}</span></div>
   <div class="wave" id="wave" aria-hidden="true" style="flex:1;min-height:58px;max-height:110px">${Array.from({length:44},(_,i)=>`<i class="${i/44<arc()?'on':''}" style="height:${Math.round(18+Math.abs(Math.sin(i*1.7)*Math.cos(i*.53))*80)}%"></i>`).join('')}</div>
   <div class="play"><button class="ico" data-a="tab" data-v="time" aria-label="เปิดหน้าจับเวลา"><svg viewBox="0 0 24 24"><path d="M4 4h7v2.5H6.5V11H4zM20 20h-7v-2.5h4.5V13H20z"/></svg></button><button class="go ico" data-a="play" aria-label="${T?.run?'หยุดชั่วคราว':'เริ่มอ่าน'}">${T?.run?PA:PL}</button><button class="ico" data-a="stop" aria-label="จบและบันทึก" ${T?'':'disabled style="opacity:.4"'}>${ST}</button></div></div>
-  <div class="card w" style="--i:10"><div class="row"><h2>Recap วันนี้</h2>${rec(t)?.rate?dots(rec(t).rate):''}</div><p class="clip dim" style="margin-top:4px">${rec(t)?E(rec(t).got||rec(t).stuck||rec(t).next||RATE[rec(t).rate]):rec(add(t,-1))?.next?'เมื่อวานตั้งใจไว้ว่า '+E(rec(add(t,-1)).next):'สรุปสั้นๆ ก่อนนอน ใช้เวลาไม่กี่นาที'}</p><button data-a="tab" data-v="rec" style="width:100%;margin-top:10px">${rec(t)?'เปิดดู':'เขียน Recap'}</button></div></div></div>`}
+  <div class="card w" style="--i:10"><div class="row"><h2>Recap วันนี้</h2>${rec(t)?.rate?dots(rec(t).rate):''}</div><p class="clip dim" style="margin-top:4px">${rec(t)?E(rec(t).got||rec(t).stuck||rec(t).next||RATE[rec(t).rate]):rec(add(t,-1))?.next?'เมื่อวานตั้งใจไว้ว่า '+E(rec(add(t,-1)).next):'สรุปสั้นๆ ก่อนนอน ใช้เวลาไม่กี่นาที'}</p><button data-a="tab" data-v="rec" style="width:100%;margin-top:10px">${rec(t)?'เปิดดู':'เขียน Recap'}</button></div></div></div>${fbLink()}`}
 function count(){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const l=[...document.querySelectorAll('[data-n]')],t0=performance.now();
@@ -1581,7 +1583,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rcT)rcNow(
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,sel,range,fin,rd,dr,form:form&&{kind:form.kind,id:form.id,o:{...form.o,...vals()}}}));
 /* เช็กเวอร์ชันใหม่ตอนเปิด กลับมาที่แอป และทุก 5 นาที ถ้าไม่ได้ทำอะไรค้างอยู่จะโหลดใหม่ให้เลย */
-const BUILD='7b12fb7c1e';let upV=null,upAt=0;
+const BUILD='1fedca2c1d';let upV=null,upAt=0;
 const upSafe=()=>!T&&!$('dlg').open&&!$('cel')&&!$('wkc')&&!qz&&!drag&&!rcT&&!prT&&!busy&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!$('gate');
 async function upGo(){try{await fetch(location.pathname,{cache:'reload'});await fetch('version.json',{cache:'reload'})}catch{}location.reload()}
 async function upCheck(){
