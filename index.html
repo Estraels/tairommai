@@ -546,7 +546,7 @@ const plant=(g,n)=>{const[f]=grow(g,spOf(n)),m=IMG[f];return m?`<img class="tr0"
 const LIT={lamp:[0,-2.26,1.5],stonelamp:[0,-.95,1.1],campfire:[0,-.35,2],tent:[0,-.45,1.1]},FLAT=['path','pond','picnic'],IU=40,iu=k=>k==='gazebo'||k==='windmill'?44:k==='catbed'||k==='mushroom'?34:IU;
 function scene(){
   const g=gd(),p=part(),bg=g.bg||'meadow',w=bg==='stars'?'night':hourNow(),a=air(),at=placed(),v=guests(),tm=at.tm||[540,250],st=streak(),rb=sand()?pref.arb:st>=7&&st%7===0,sky=w==='night'?'night':a==='rain'||a==='cloudy'||a==='snow'||a==='fog'?'cloudy':w;
-  let h=`<img class="gnd" src="img/b_${bg==='stars'?'lake':bg}.webp" alt="" draggable="false">`;
+  let h=`<img class="gnd" src="img/b_${bg==='stars'?'lake':bg}.webp?2" alt="" draggable="false">`;
   for(const[k,q]of doneTrees()){const H=hangOf('t'+k);if(Object.values(H).some(Boolean)){h+=treeHTML(1,spOf(k),q[0],q[1],{hang:H,id:'it-t'+k,c:'t'+k+'x',k:.86,lit:w!=='day'});continue}h+=pic('t_'+TN[spOf(k)]+'_c_g',q[0],q[1],TU*.86,{z:Math.round(q[1])-3})+pic('t_'+TN[spOf(k)]+'_c',q[0],q[1],TU*.86,{f:q[2],id:'it-t'+k})}
   if(gCur())h+=treeHTML(p,spOf(grown()),tm[0],tm[1],{soil:g.soil,hang:hangOf('tm'),id:'it-tm',lit:w!=='day'});
   for(const[k,q]of Object.entries(at))if(isDec(k)){h+=pic('i_'+k,q[0],q[1],iu(k),{f:q[2],id:'it-'+k,z:Math.round(q[1])-(FLAT.includes(k)?14:0)});
@@ -631,7 +631,7 @@ function medals(){
 const medal=m=>`<svg viewBox="0 0 64 76" aria-hidden="true"><path d="M18 40l-8 32 13-6 7 9 6-30zM46 40l8 32-13-6-7 9-6-30z" fill="${m.ok?'var(--acc)':'#8b8b8f'}"/><circle cx="32" cy="29" r="27" fill="${m.ok?'#fff':'#a9a9ad'}"/><circle cx="32" cy="29" r="22" fill="${m.ok?'var(--acc)':'#6d6d71'}"/><path d="M14 20A22 22 0 0 1 40 8.5A30 30 0 0 0 14 20z" fill="#ffffff66"/><text x="32" y="36" text-anchor="middle" font-size="${m.t.length>2?17:21}" font-weight="600" font-family="Prompt,sans-serif" fill="#fff">${m.t}</text></svg>`;
 
 let deco=false,shop='g',kind='',drag=null;
-const icon=x=>x.id==='lights'?'<svg viewBox="0 0 80 60"><path d="M4 10Q40 52 76 10" stroke="#1d1d1f" stroke-width="1.5" fill="none"/>'+[0,1,2,3,4,5,6].map(i=>{const t=i/6,X=4+72*t,Y=10*(1-2*t*(1-t))+104*t*(1-t)+3;return `<circle cx="${X}" cy="${Y}" r="7" fill="#ffd98a" opacity=".3"/><circle cx="${X}" cy="${Y}" r="3" fill="#fff3d0"/>`}).join('')+'</svg>':`<img src="img/${x.t==='b'?'tb_'+(x.id==='stars'?'lake':x.id):x.t==='p'?'p_'+x.id+'_s':x.id==='balls'?'i_ballr':x.t==='s'?({brown:'sp0',stone:'i_stonering',terra:'i_potterra',blue:'i_potblue'})[x.id]:'i_'+x.id}.webp" alt="" loading="lazy" ${x.t==='b'?'style="border-radius:10px"':''}>`;
+const icon=x=>x.id==='lights'?'<svg viewBox="0 0 80 60"><path d="M4 10Q40 52 76 10" stroke="#1d1d1f" stroke-width="1.5" fill="none"/>'+[0,1,2,3,4,5,6].map(i=>{const t=i/6,X=4+72*t,Y=10*(1-2*t*(1-t))+104*t*(1-t)+3;return `<circle cx="${X}" cy="${Y}" r="7" fill="#ffd98a" opacity=".3"/><circle cx="${X}" cy="${Y}" r="3" fill="#fff3d0"/>`}).join('')+'</svg>':`<img src="img/${x.t==='b'?'tb_'+(x.id==='stars'?'lake':x.id):x.t==='p'?'p_'+x.id+'_s':x.id==='balls'?'i_ballr':x.t==='s'?({brown:'sp0',stone:'i_stonering',terra:'i_potterra',blue:'i_potblue'})[x.id]:'i_'+x.id}.webp${x.t==='b'?'?2':''}" alt="" loading="lazy" ${x.t==='b'?'style="border-radius:10px"':''}>`;
 const abar=()=>isAdm?`<div class="abar ${adm()?'lit':''}"><span class="rank">แอดมิน</span><span style="flex:1">${adm()?'กำลังแต่งสวนทดลอง':'โหมดทดลองปิดอยู่'}</span><button class="sws" role="switch" data-a="flip" data-v="adm" aria-checked="${adm()}" aria-label="โหมดทดลองแอดมิน"></button><button class="ico" data-a="tab" data-v="adm" aria-label="ตั้งค่าแอดมิน"><svg viewBox="0 0 24 24" style="fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>`:'';
 const skyUI=()=>`<label>อากาศ</label><div class="chips">${[['','ตามวัน'],...Object.entries(AIR)].map(([v,n])=>`<button data-a="aw" data-v="${v}" aria-pressed="${setAw()===v}">${n}</button>`).join('')}</div><label>เวลาในสวน</label><div class="seg">${[['','จริง'],...Object.entries(HRS)].map(([v,n])=>`<button data-a="ah" data-v="${v}" aria-pressed="${setAh()===v}">${n}</button>`).join('')}</div>${gd().bg==='stars'?'<p class="dim" style="margin-top:6px">ฉากทะเลสาบดาวเป็นกลางคืนเสมอ</p>':''}`;
 const skyMe=()=>`<div class="actl">${skyUI()}<p class="dim" style="margin-top:8px">เพื่อนที่มาดูสวนจะเห็นตามที่ตั้งไว้</p></div>`;
@@ -1549,7 +1549,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rcT)rcNow(
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,sel,range,fin,rd,dr,form:form&&{kind:form.kind,id:form.id,o:{...form.o,...vals()}}}));
 /* เช็กเวอร์ชันใหม่ตอนเปิด กลับมาที่แอป และทุก 5 นาที ถ้าไม่ได้ทำอะไรค้างอยู่จะโหลดใหม่ให้เลย */
-const BUILD='6f86a293a2';let upV=null,upAt=0;
+const BUILD='0e225837a0';let upV=null,upAt=0;
 const upSafe=()=>!T&&!$('dlg').open&&!$('cel')&&!$('wkc')&&!qz&&!drag&&!rcT&&!prT&&!busy&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!$('gate');
 async function upGo(){try{await fetch(location.pathname,{cache:'reload'});await fetch('version.json',{cache:'reload'})}catch{}location.reload()}
 async function upCheck(){
