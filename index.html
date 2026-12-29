@@ -232,6 +232,7 @@ section .gro{margin-top:8px}fieldset{border:0;padding:0;margin:12px 0 0;min-widt
 .sky{position:absolute;top:0;bottom:22%;left:0;width:118%;background-size:cover;background-position:50% 100%;will-change:transform}
 #sc{z-index:0}.wtag,.scene .fs{z-index:2}
 .wld{position:relative;height:100%;aspect-ratio:3.6;overflow:clip}.wld>*{position:absolute}.wld img{position:absolute;height:auto;pointer-events:none;filter:var(--f);max-width:none;-webkit-user-select:none;user-select:none}
+.wld canvas{height:auto;pointer-events:none;filter:var(--f);max-width:none}
 .gnd{left:0;bottom:0;width:100%;z-index:1}.shade{inset:0;z-index:380;pointer-events:none}.bulbs{pointer-events:none;overflow:visible;height:auto}
 .wld.night .shade{background:linear-gradient(#0a164000 25%,#0a16402e 60%,#070f3040)}.wld.dusk .shade{background:linear-gradient(#ff9a5a00 30%,#ff8a4a26 65%,#7a306028)}.wld.fog .shade{background:linear-gradient(#e6edf200 18%,#e9eef2b0 52%,#e6ecf073 72%,#e6ecf03d)}.wld.night.fog .shade{background:linear-gradient(#4a5a8000 18%,#4a5a80a0 52%,#33416a80)}
 .wld.dusk{--f:brightness(.9) sepia(.22) saturate(1.15)}.wld.rain,.wld.cloudy{--f:brightness(.82) saturate(.82)}.wld.snow,.wld.fog{--f:brightness(.93) saturate(.8)}.wld.night{--f:brightness(.62) saturate(.7) contrast(1.05) hue-rotate(16deg)}
@@ -599,7 +600,7 @@ function attach(){
     L.append(o.el);show(o,q.kind==='pet'?'s':0);const P=q.kind==='pet'&&petPos(q.id);if(P&&(o.pin!==P.join()||deco)){o.pin=P.join();o.x=P[0];o.y=P[1];o.d=P[2]?-1:1;o.m='sit';o.t=1e9}else if(q.kind==='pet'&&!P&&o.pin){o.pin='';o.t=2}
     if(q.kind==='pet'&&zz){o.el.classList.add('slp');o.el.insertAdjacentHTML('beforeend','<i class="zz">z<b>z</b><b>z</b></i>');if(bed&&!P&&i===0&&!deco){o.x=bed[0]+2;o.y=bed[1]+1;o.bed=1}else o.bed=0}else o.bed=0;
     if(q.kind==='pet'&&deco){o.m='sit';const b=document.createElement('button'),k='p:'+q.id;b.className='hd';b.dataset.a='it';b.dataset.v=k;b.style.cssText=hdAt([o.x,o.y],k);b.setAttribute('aria-label',nm(k)+' ลากหรือใช้ลูกศรเพื่อย้าย แตะเพื่อดูตัวเลือก');$('wld').append(b)}});
-  size();if(o0())step(0);if(!raf&&gOn()){tl=performance.now();raf=requestAnimationFrame(loopG)}}
+  size();if(o0())step(0);windOn();if(!raf&&gOn()){tl=performance.now();raf=requestAnimationFrame(loopG)}}
 const o0=()=>live.length>0;
 function size(){const W=$('wld');if(!W)return;const k=W.clientWidth/WW;for(const o of live)o.ww=k;const c=$('wx'),b=c.parentNode,dpr=Math.min(2,devicePixelRatio||1);c.width=b.clientWidth*dpr;c.height=b.clientHeight*dpr;const s=$('scr');if(scx===null)scx=.5;s.scrollLeft=scx*s.scrollWidth-s.clientWidth/2;sway()}
 function sway(){const s=$('scr'),k=$('sky');if(!s||!k)return;scx=(s.scrollLeft+s.clientWidth/2)/s.scrollWidth;const m=Math.max(1,s.scrollWidth-s.clientWidth);k.style.transform=`translate3d(${-s.scrollLeft/m*15.2}%,0,0)`}
@@ -636,7 +637,46 @@ function weather(dt,now){
   else if(a==='snow')for(const q of parts){q.y+=mv*.085*q.z;q.x+=mv*Math.sin(now*.7+q.p)*.018;if(q.y>1.02)q.y=-.02;const X=wrap(q.x-sf/W*q.z*.6)*W,r=k*1.7*q.z*q.z,Y=q.y*H,gr=x.createRadialGradient(X,Y,0,X,Y,r*1.6);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.5,'rgba(255,255,255,.7)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.beginPath();x.arc(X,Y,r*1.6,0,6.3);x.fill()}
   else if(a==='leaves')for(const q of parts){q.y+=mv*.075*q.z;q.x+=mv*(.03+Math.sin(now*.9+q.p)*.035);if(q.y>1.03)q.y=-.03;const X=wrap(q.x-sf/W*q.z*.6)*W,Y=q.y*H,s=k*5*q.z;x.save();x.translate(X,Y);x.rotate(now*.8+q.p);x.scale(1,Math.cos(now*1.7+q.p)*.8+.2);x.fillStyle=['#c8641c','#e0962a','#a8401a','#d9b13a'][q.c];x.beginPath();x.moveTo(-s,0);x.quadraticCurveTo(0,-s*.75,s,0);x.quadraticCurveTo(0,s*.75,-s,0);x.fill();x.strokeStyle='rgba(70,30,10,.5)';x.lineWidth=k*.3;x.beginPath();x.moveTo(-s*1.25,0);x.lineTo(s*.8,0);x.stroke();x.restore()}
   if(w==='night'&&a!=='rain'&&a!=='snow')for(let i=0;i<16;i++){const X=wrap((i*.618)+Math.sin(now*.23+i*2)*.03-sf/W*.98)*W,Y=(.62+.32*((i*.37)%1)+Math.sin(now*.5+i)*.02)*H,o=Math.max(0,Math.sin(now*1.3+i*1.9)),r=k*7;if(!o)continue;const g=x.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,`rgba(240,255,170,${o})`);g.addColorStop(.18,`rgba(214,250,110,${o*.55})`);g.addColorStop(1,'rgba(190,240,80,0)');x.fillStyle=g;x.beginPath();x.arc(X,Y,r,0,6.3);x.fill()}}
-function loopG(t){raf=0;if(!gOn()||!$('wld'))return;if(t-tl<(pref.eco?64:tab!=='tree'?38:0)){raf=requestAnimationFrame(loopG);return}const dt=Math.min(pref.eco?.1:.06,(t-tl)/1000);tl=t;if(!document.hidden){step(dt);if(drag?.h&&drag.on)edge()}raf=requestAnimationFrame(loopG)}
+function loopG(t){raf=0;if(!gOn()||!$('wld'))return;if(t-tl<(pref.eco?64:tab!=='tree'?38:0)){raf=requestAnimationFrame(loopG);return}const dt=Math.min(pref.eco?.1:.06,(t-tl)/1000);tl=t;if(!document.hidden){step(dt);wind(t);if(drag?.h&&drag.on)edge()}raf=requestAnimationFrame(loopG)}
+/* ลม: ต้นไม้เป็นภาพนิ่ง จึงวาดซ้ำลง canvas แล้วบิดพิกเซลเฉพาะทรงพุ่มด้วย WebGL (โคนต้นอยู่กับที่) ถ้าใช้ WebGL ไม่ได้หรือเครื่องเปิดลดการเคลื่อนไหว จะเห็นภาพนิ่งเดิม */
+const WS=540,WP=['bush','hydrangea','lavender','tulips','sunflower','pine','bamboo'],WIND={gl:null,no:false,tex:{},pool:[],on:[],t:0,s:0,k:1};
+const WINDV='attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x,1.-a.y);gl_Position=vec4(a*2.-1.,0.,1.);}';
+const WINDF=`precision highp float;varying vec2 v;uniform sampler2D i;uniform vec2 z;uniform vec4 q;uniform float g,c;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float n(vec2 p){vec2 b=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(b),h(b+vec2(1,0)),f.x),mix(h(b+vec2(0,1)),h(b+vec2(1,1)),f.x),f.y);}
+void main(){float t=q.x,s=q.z,H=clamp((g-v.y)/g,0.,1.),L=smoothstep(c+.05,c-.07,v.y);vec2 p=v*z;
+float w=.55+.45*sin(t*.55+q.y)*sin(t*.23+q.y*.6),A=6.283*n(p/105.),B=6.283*n(p/30.+7.);
+vec2 d=vec2(pow(H,1.7)*(3.+5.*w+3.*sin(t*1.25+q.y)),0.);
+d+=L*(.6+.6*w)*vec2(2.4*sin(t*1.7+A+v.x*2.),1.8*cos(t*1.45+A));
+float l=sin(t*4.2+B);d+=L*(.5+.8*w)*vec2(.6*l,.55*cos(t*3.6+B));
+vec2 e=min(v,1.-v)*z;d.x*=smoothstep(0.,16.,e.x);d.y*=smoothstep(0.,12.,e.y);
+vec4 o=texture2D(i,v-d*s*vec2(q.w,1.)/z);gl_FragColor=vec4(min(o.rgb*(1.+.09*L*l*w),vec3(o.a)),o.a);}`;
+function wdGL(){
+  if(WIND.gl||WIND.no)return WIND.gl;
+  try{const c=document.createElement('canvas');c.width=c.height=WS;const g=c.getContext('webgl',{antialias:false,depth:false,powerPreference:'low-power'});if(!g)throw 0;
+    const P=g.createProgram();for(const[k,s]of[[g.VERTEX_SHADER,WINDV],[g.FRAGMENT_SHADER,WINDF]]){const o=g.createShader(k);g.shaderSource(o,s);g.compileShader(o);g.attachShader(P,o)}g.linkProgram(P);if(!g.getProgramParameter(P,g.LINK_STATUS))throw 0;g.useProgram(P);
+    g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),g.STATIC_DRAW);const a=g.getAttribLocation(P,'a');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);
+    g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);WIND.u=Object.fromEntries(['z','q','g','c'].map(k=>[k,g.getUniformLocation(P,k)]));
+    c.addEventListener('webglcontextlost',()=>{WIND.gl=null;WIND.tex={}});WIND.gl=g}catch{WIND.no=true}
+  return WIND.gl}
+function wdTex(im,n){const g=WIND.gl,t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im);for(const[k,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v);return WIND.tex[n]={t,w:im.naturalWidth,h:im.naturalHeight}}
+/* เรียกหลังวาดสวนใหม่ทุกครั้ง: สลับภาพต้นไม้เป็น canvas เมื่อภาพโหลดเสร็จ */
+function windOn(){
+  WIND.on=[];if(still.matches||!$('wld')||!wdGL())return;const a=air();WIND.k=a==='rain'?1.35:a==='leaves'?1.2:a==='fog'?.7:1;
+  for(const im of $('wld').querySelectorAll('img')){const n=im.getAttribute('src').slice(4,-5);if(!/^(t_[a-z]+_[abc]|sp[12])$/.test(n)&&!WP.includes(n.slice(2)))continue;
+    if(im.complete&&im.naturalWidth)wdSwap(im,n);else im.addEventListener('load',()=>{if(im.isConnected&&WIND.gl)wdSwap(im,n)},{once:true})}}
+function wdSwap(im,n){
+  const x=WIND.tex[n]||wdTex(im,n),i=WIND.on.length,c=WIND.pool[i]||=document.createElement('canvas'),m=IMG[n],sp=TN.indexOf(n.split('_')[1]),age={a:.42,b:.7,c:1}[n.slice(-1)],st=im.style,l=parseFloat(st.left)/100,gr=-m[3]/m[1];
+  if(c.width!==x.w||c.height!==x.h){c.width=x.w;c.height=x.h}c.className=im.className;c.id=im.id;if(!im.id)c.removeAttribute('id');c.style.cssText=st.cssText;c.setAttribute('aria-hidden','true');
+  const o={c,x,n,l,r:l+parseFloat(st.width)/100,f:/scaleX\(-1\)/.test(st.transform)?-1:1,g:gr,b:sp<0?gr-.12:gr-CR[sp][1]*age/m[1]};WIND.on.push(o);wdDraw(o);im.replaceWith(c)}
+function wdDraw(o){const g=WIND.gl,{x,c}=o,k=c.getContext('2d');g.viewport(0,0,x.w,x.h);g.clear(g.COLOR_BUFFER_BIT);g.bindTexture(g.TEXTURE_2D,x.t);g.uniform2f(WIND.u.z,x.w,x.h);g.uniform4f(WIND.u.q,WIND.s,-o.l*9,WIND.k*1.7*Math.min(1.1,Math.max(.7,x.h/390)),o.f);g.uniform1f(WIND.u.g,o.g);g.uniform1f(WIND.u.c,o.b);g.drawArrays(g.TRIANGLE_STRIP,0,4);k.clearRect(0,0,x.w,x.h);k.drawImage(g.canvas,0,WS-x.h,x.w,x.h,0,0,x.w,x.h)}
+/* วาดเฉพาะต้นที่อยู่ในจอ 30 ครั้งต่อวินาที ในโหมดอ่าน 20 และประหยัดแบต 10 */
+function wind(t){
+  if(!WIND.on.length)return;if(!WIND.gl){if(!WIND.no)windRe();return}const e=t-WIND.t;if(e<(pref.eco?95:tab!=='tree'?48:31))return;WIND.t=t;WIND.s+=Math.min(.12,e/1000)*(pref.eco?.7:1);
+  const s=$('scr'),h=s?.scrollWidth?s.clientWidth/s.scrollWidth/2:1,m=scx??.5;for(const o of WIND.on)if(o.r>m-h-.01&&o.l<m+h+.01)wdDraw(o)}
+/* iOS อาจคืนหน่วยความจำกราฟิกตอนพับแอป: สร้างใหม่แล้วโหลดภาพเดิมกลับมา */
+function windRe(){if(!wdGL())return;const l=WIND.on;WIND.on=[];for(const n of new Set(l.map(o=>o.n))){const im=new Image();im.onload=()=>{if(!WIND.gl)return;const x=WIND.tex[n]||wdTex(im,n);for(const o of l)if(o.n===n&&o.c.isConnected&&!WIND.on.includes(o)){o.x=x;WIND.on.push(o)}};im.src='img/'+n+'.webp'}}
+
 /* ตัวที่จะเรียก: แตะที่ตัวสัตว์หรือปุ่มใต้สวนเพื่อเลือก มีวงใต้เท้าและป้ายชื่อบอก */
 let csel=null,cshow=0;
 const cIds=()=>petOut().filter(i=>!away(i)),cSel=()=>{const l=cIds();return l.includes(csel)?csel:l[0]},cLab=()=>{const n=$('cnm');if(n)n.textContent=petNm(cSel());for(const b of document.querySelectorAll('.cpk button'))b.setAttribute('aria-pressed',b.dataset.v===cSel())};
@@ -1607,7 +1647,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rcT)rcNow(
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,sel,range,fin,rd,dr,form:form&&{kind:form.kind,id:form.id,o:{...form.o,...vals()}}}));
 /* เช็กเวอร์ชันใหม่ตอนเปิด กลับมาที่แอป และทุก 5 นาที ถ้าไม่ได้ทำอะไรค้างอยู่จะโหลดใหม่ให้เลย */
-const BUILD='64966b7b37';let upV=null,upAt=0;
+const BUILD='1d9ae4f234';let upV=null,upAt=0;
 const upSafe=()=>!T&&!$('dlg').open&&!$('cel')&&!$('wkc')&&!qz&&!drag&&!rcT&&!prT&&!busy&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!$('gate');
 async function upGo(){try{await fetch(location.pathname,{cache:'reload'});await fetch('version.json',{cache:'reload'})}catch{}location.reload()}
 async function upCheck(){
