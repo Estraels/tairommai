@@ -347,7 +347,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 @media(max-width:430px){.pst b{font-size:14.5px;line-height:24px}}@media(max-width:359px){.dbar b{display:none}.dbar .coin{margin-right:auto}}
 @media(max-width:359px){.seg button,.csp button{font-size:min(12px,calc(12px*var(--fs,1)));padding-inline:0}}@media(orientation:landscape) and (max-height:500px){.dco .seg button{font-size:11px;padding-inline:0}}
 @media(orientation:landscape) and (max-height:500px){.csh{padding-right:calc(16px + env(safe-area-inset-right,0px))}.gbar{padding-inline:calc(14px + env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-right,0px))}.dsc{margin-top:0}.ph .phh{left:calc(14px + env(safe-area-inset-left,0px));right:calc(14px + env(safe-area-inset-right,0px))}}
-/* ปุ่มแชทมุมขวาล่างของหน้าแรก: แจ้งปัญหา / เสนอไอเดีย */
+/* ปุ่มแชทมุมขวาล่างทุกหน้า ซ่อนตอนจับเวลา จัดสวน สวนเต็มจอ ทวนการ์ด และพิมพ์: แจ้งปัญหา / เสนอไอเดีย */
 #fab{position:fixed;right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:2;width:58px;height:58px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--act);color:var(--ont);box-shadow:0 8px 24px #0007;transition:translate .25s}
 #fab[hidden],html:has(#app :is(input,textarea):focus) #fab{display:none}
 #fab svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1337,7 +1337,7 @@ function draw(){
   fx();const n0=$('nav').querySelector('[aria-current]');
   $('app').innerHTML={set:vSet,fr:vFr,me:vMe,home:vHome,rec:vRec,tree:vTree,adm:vAdm,plan:vPlan,time:vTime,stat:vStat,subj:vSubj}[tab]();
   for(const b of $('nav').querySelectorAll('button'))b.dataset.v===(tab==='set'?'me':tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
-  $('fab').hidden=tab!=='home'||!WEB.email();$('sync').textContent=msg;const av=avPic();if(draw.av!==av)$('navme').innerHTML=draw.av=av;$('navfr').classList.toggle('dot',!!FR.in.length);$('navadm').hidden=!isAdm;$('nav').classList.toggle('ten',isAdm);$('navadm').classList.toggle('dot',isAdm&&fbNew()>0);$('navmo').classList.toggle('dot',!!FR.in.length||isAdm&&fbNew()>0);['home','plan','time','tree'].includes(tab)?$('navmo').removeAttribute('aria-current'):$('navmo').setAttribute('aria-current','page');navGo(n0);clearTimeout(cpT);cpT=setTimeout(cardPush,4000);if(isAdm&&db&&Date.now()-fbAt>300000)fbPull();
+  $('fab').hidden=!WEB.email()||tab==='tree'&&(deco||full)||tab==='time'&&!!T||tab==='subj'&&!!qz;$('sync').textContent=msg;const av=avPic();if(draw.av!==av)$('navme').innerHTML=draw.av=av;$('navfr').classList.toggle('dot',!!FR.in.length);$('navadm').hidden=!isAdm;$('nav').classList.toggle('ten',isAdm);$('navadm').classList.toggle('dot',isAdm&&fbNew()>0);$('navmo').classList.toggle('dot',!!FR.in.length||isAdm&&fbNew()>0);['home','plan','time','tree'].includes(tab)?$('navmo').removeAttribute('aria-current'):$('navmo').setAttribute('aria-current','page');navGo(n0);clearTimeout(cpT);cpT=setTimeout(cardPush,4000);if(isAdm&&db&&Date.now()-fbAt>300000)fbPull();
   const gb=document.querySelector('.gtb [aria-pressed=true]');if(gb)gb.parentElement.scrollLeft=gb.offsetLeft-gb.parentElement.offsetLeft-60;
   if(tab==='adm')foldUI();if(enter&&tab==='home')count();enter=false;if($('wld'))asim(attach);document.documentElement.classList.toggle('lock',full||!!$('gread')||!!$('cel')||!!$('wkc'));setTimeout(()=>{qRun();celRun();letRun()});
   if(a&&!f.isConnected)for(const b of $('app').querySelectorAll('[data-a]'))if(b.dataset.a===a&&b.dataset.v===v){b.focus({preventScroll:true});break}}
@@ -1591,7 +1591,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rcT)rcNow(
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,sel,range,fin,rd,dr,form:form&&{kind:form.kind,id:form.id,o:{...form.o,...vals()}}}));
 /* เช็กเวอร์ชันใหม่ตอนเปิด กลับมาที่แอป และทุก 5 นาที ถ้าไม่ได้ทำอะไรค้างอยู่จะโหลดใหม่ให้เลย */
-const BUILD='c0edc29249';let upV=null,upAt=0;
+const BUILD='1b44b47dc1';let upV=null,upAt=0;
 const upSafe=()=>!T&&!$('dlg').open&&!$('cel')&&!$('wkc')&&!qz&&!drag&&!rcT&&!prT&&!busy&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!$('gate');
 async function upGo(){try{await fetch(location.pathname,{cache:'reload'});await fetch('version.json',{cache:'reload'})}catch{}location.reload()}
 async function upCheck(){
