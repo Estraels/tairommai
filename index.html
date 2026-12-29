@@ -335,6 +335,16 @@ button.md{height:auto;border-radius:16px;display:flex;flex-direction:column;alig
 .light .dsc{background:#f4f7f9;box-shadow:0 8px 22px #18202a2e}.light .adt{background:#f4f7f9f5}.light .phd .ava,.light .frs .ava,.light .fra.onl::after,.light #navfr.dot::after,.light #navadm.dot::after,.light #navmo.dot::after{border-color:#fff}
 .light #mnt{background:#eef1f4f7}
 @media(max-width:600px) and (min-height:501px){.light #app{background:none!important}}
+/* iPhone: ขอบจอ รอยบาก และนิสัยของ Safari */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button{touch-action:manipulation}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}input::-webkit-date-and-time-value{text-align:start}
+@media(hover:none){html:has(#dlg[open]){overflow:hidden}}
+@media(max-width:999px){.focus{margin-top:14px}.dsc{margin-top:calc(-1*env(safe-area-inset-top,0px))}}
+@media(min-width:601px),(max-height:500px){body{padding-right:calc(8px + env(safe-area-inset-right,0px))}}
+@media(min-width:1000px){body{padding-right:16px}}
+@media(max-width:430px){.pst b{font-size:14.5px;line-height:24px}}@media(max-width:359px){.dbar b{display:none}.dbar .coin{margin-right:auto}}
+@media(max-width:359px){.seg button,.csp button{font-size:min(12px,calc(12px*var(--fs,1)));padding-inline:0}}@media(orientation:landscape) and (max-height:500px){.dco .seg button{font-size:11px;padding-inline:0}}
+@media(orientation:landscape) and (max-height:500px){.csh{padding-right:calc(16px + env(safe-area-inset-right,0px))}.gbar{padding-inline:calc(14px + env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-right,0px))}.dsc{margin-top:0}.ph .phh{left:calc(14px + env(safe-area-inset-left,0px));right:calc(14px + env(safe-area-inset-right,0px))}}
 </style>
 <main id="app"><div class="top"><div class="in"><h1>ใต้ร่มไม้</h1></div></div></main>
 <p id="sync" role="status"></p>
@@ -1569,7 +1579,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rcT)rcNow(
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,sel,range,fin,rd,dr,form:form&&{kind:form.kind,id:form.id,o:{...form.o,...vals()}}}));
 /* เช็กเวอร์ชันใหม่ตอนเปิด กลับมาที่แอป และทุก 5 นาที ถ้าไม่ได้ทำอะไรค้างอยู่จะโหลดใหม่ให้เลย */
-const BUILD='a142830fed';let upV=null,upAt=0;
+const BUILD='cb6cce2901';let upV=null,upAt=0;
 const upSafe=()=>!T&&!$('dlg').open&&!$('cel')&&!$('wkc')&&!qz&&!drag&&!rcT&&!prT&&!busy&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!$('gate');
 async function upGo(){try{await fetch(location.pathname,{cache:'reload'});await fetch('version.json',{cache:'reload'})}catch{}location.reload()}
 async function upCheck(){
