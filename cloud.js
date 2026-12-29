@@ -110,26 +110,26 @@
   /* ลิงก์ชวนเพื่อน ?add=ชื่อ จำไว้จนกว่าจะเข้าสู่ระบบเสร็จ */
   const okUn = n => /^[a-z][a-z0-9_]{2,19}$/.test(n || ''); let inv0 = '';
   try { const u = new URL(location.href), n = (u.searchParams.get('add') || '').replace(/^@/, '').toLowerCase(); if (okUn(n) && get('nb-noadd') !== n) inv0 = n; if (u.searchParams.has('add')) { u.searchParams.delete('add'); u.searchParams.delete('openExternalBrowser'); history.replaceState(null, '', u.pathname + u.search + u.hash) } } catch {}
-  /* มือถือและแท็บเล็ต: ให้เพิ่มลงหน้าจอโฮมก่อนใช้ เปิดจากไอคอนแล้วจะไม่ขึ้นอีก */
+  /* มือถือและแท็บเล็ต: วิธีเพิ่มลงหน้าจอโฮม เปิดจากไอคอนแล้วจะไม่ขึ้นอีก */
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1, droid = /Android/.test(ua);
   const homed = () => navigator.standalone === true || matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches;
-  const ses = (k, v) => { try { return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v) } catch { return null } };
   let ask = null;
+  /* แนะนำหลังอ่านจบรอบ ไม่บังคับ ไอโฟนแยกที่เก็บข้อมูลของไอคอนกับ Safari คนที่ยังไม่สมัครเลยไม่ชวน เดี๋ยวเปิดไอคอนแล้วข้อมูลไม่ตามไป */
+  const canHome = () => !homed() && (ios || droid), sugHome = () => canHome() && !get('nb-home') && (!!user || droid && !inApp);
   function a2h(done) {
-    let d = $('a2h'); if (!done && (homed() || !(ios || droid) || ses('nb-web') || /[?&](code|error)=/.test(location.search) || get('study.T') && get('study.T') !== 'null')) return d?.remove();
+    let d = $('a2h'); if (!done && !canHome()) return d?.remove();
     /* ไอโฟนจำลิงก์ชวนเพื่อนไว้กับไอคอนด้วย */
-    if (ios && inv0) { document.querySelector('link[rel=manifest]')?.remove(); try { history.replaceState(null, '', location.pathname + '?add=' + inv0) } catch {} }
+    const iv = get('nb-add'); if (ios && okUn(iv)) { document.querySelector('link[rel=manifest]')?.remove(); try { history.replaceState(null, '', location.pathname + '?add=' + iv) } catch {} }
     if (!d) { d = document.createElement('div'); d.id = 'a2h'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'a2t'); document.body.append(d) }
     const sh = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>', pl = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/></svg>', li = (i, t) => `<li>${i}<span>${t}</span></li>`;
     const steps = inApp ? li(sh, 'กดเมนู แล้วเลือก<b>เปิดในเบราว์เซอร์</b> (Safari หรือ Chrome)') + li(pl, 'เปิดแล้วจะมีวิธีเพิ่มลงหน้าจอโฮมให้')
       : ios ? li(sh, 'กดปุ่ม<b>แชร์</b> ถ้าไม่เห็น ให้กด <b>•••</b> ก่อน') + li(pl, 'เลื่อนลงแล้วเลือก<b>เพิ่มไปยังหน้าจอโฮม</b> กดเพิ่ม') + li('<img src="icon5-180.png" alt="">', 'เปิดจากไอคอน<b>ใต้ร่มไม้</b> แล้วเข้าสู่ระบบที่นั่น')
       : ask ? '' : li('<b class="d3">⋮</b>', 'กดเมนู <b>⋮</b> มุมขวาบนของ Chrome') + li(pl, 'เลือก<b>เพิ่มลงในหน้าจอหลัก</b> หรือ<b>ติดตั้งแอป</b>') + li('<img src="icon5-180.png" alt="">', 'เปิดจากไอคอน<b>ใต้ร่มไม้</b>');
-    d.innerHTML = `<div class="abx"><img class="aic" src="icon5-180.png" alt=""><h1 id="a2t">${done ? 'เพิ่มแล้ว' : 'เพิ่มลงหน้าจอโฮมก่อนนะ'}</h1><p class="dim">${done ? 'ปิดหน้านี้ แล้วเปิดจากไอคอนใต้ร่มไม้บนหน้าจอโฮมได้เลย' : 'เปิดได้เต็มจอเหมือนแอปจริง ไม่ต้องหาลิงก์ และไม่ต้องโหลดจากสโตร์'}</p>${done ? '' : `${steps ? `<ol>${steps}</ol>` : ''}${ask ? '<button type="button" class="go" data-a2="add">เพิ่มลงหน้าจอหลัก</button>' : ''}`}<button type="button" class="txt" data-a2="skip">${done ? 'ใช้ในหน้านี้ต่อ' : 'เครื่องนี้เพิ่มไม่ได้ ใช้ในเบราว์เซอร์'}</button></div>`;
+    d.innerHTML = `<div class="abx"><img class="aic" src="icon5-180.png" alt=""><h1 id="a2t">${done ? 'เพิ่มแล้ว' : 'เพิ่มลงหน้าจอโฮม'}</h1><p class="dim">${done ? 'ปิดหน้านี้ แล้วเปิดจากไอคอนใต้ร่มไม้บนหน้าจอโฮมได้เลย' : 'เปิดได้เต็มจอเหมือนแอปจริง ไม่ต้องหาลิงก์ และไม่ต้องโหลดจากสโตร์'}</p>${done ? '' : `${steps ? `<ol>${steps}</ol>` : ''}${ask ? '<button type="button" class="go" data-a2="add">เพิ่มลงหน้าจอหลัก</button>' : ''}`}<button type="button" class="txt" data-a2="skip">${done ? 'ใช้ในหน้านี้ต่อ' : 'ไว้ทีหลัง'}</button></div>`;
   }
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; if ($('a2h')) a2h() });
   addEventListener('appinstalled', () => { ask = null; if ($('a2h')) a2h(true) });
-  document.addEventListener('click', async e => { const b = e.target.closest?.('[data-a2]'); if (!b) return; if (b.dataset.a2 === 'skip') { ses('nb-web', '1'); return $('a2h')?.remove() } if (ask) { const q = ask; ask = null; q.prompt(); const r = await q.userChoice.catch(() => null); if (r?.outcome !== 'accepted') a2h() } });
-  a2h();
+  document.addEventListener('click', async e => { const b = e.target.closest?.('[data-a2]'); if (!b) return; if (b.dataset.a2 === 'skip') { set('nb-home', '1'); $('a2h')?.remove(); dispatchEvent(new Event('homeskip')); return } if (ask) { const q = ask; ask = null; q.prompt(); const r = await q.userChoice.catch(() => null); if (r?.outcome !== 'accepted') a2h() } });
   async function start() {
     if (!keepMe() && !jar.getItem('nb-auth') && !/[?&]code=/.test(location.search)) { let q = {}; try { q = JSON.parse(get('study.Q') || '{}') } catch {} if (!Object.keys(q).length && get('study.uid')) { wipe(); set('nbseen', '1'); set('nb-mem', '0') } }
     if (inv0) set('nb-add', inv0);
@@ -144,7 +144,7 @@
     gate(get('study.uid') ? 'หมดเวลาเข้าสู่ระบบ เข้าใหม่อีกครั้ง ข้อมูลยังอยู่' : '');
   }
   window.WEB = {
-    on: !!sb, email: () => user?.email || '', since: () => user?.created_at || '', google: () => user?.app_metadata?.provider === 'google', login: m => { mode = m || 'in'; gate() }, nick: () => { const n = get('nb-nick'); set('nb-nick', null); return n }, err: TH, inv: x => { if (x === 'no') set('nb-noadd', get('nb-add')); if (x) return set('nb-add', null); const n = get('nb-add'); return okUn(n) ? n : '' },
+    on: !!sb, canHome, sugHome, home: () => a2h(), email: () => user?.email || '', since: () => user?.created_at || '', google: () => user?.app_metadata?.provider === 'google', login: m => { mode = m || 'in'; gate() }, nick: () => { const n = get('nb-nick'); set('nb-nick', null); return n }, err: TH, inv: x => { if (x === 'no') set('nb-noadd', get('nb-add')); if (x) return set('nb-add', null); const n = get('nb-add'); return okUn(n) ? n : '' },
     async out() { try { await sb.auth.signOut({ scope: 'local' }) } catch {} wipe(); location.reload() },
     async rpc(f, a) { const { data, error } = await sb.rpc(f, a || {}); if (error) throw error; return data },
     async uname() { const { data, error } = await sb.from('profiles').select('username').maybeSingle(); if (error) throw error; return data?.username || '' },
