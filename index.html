@@ -534,7 +534,10 @@ function treeHTML(g,sp,x,y,o={}){
   if(H.lights&&big){const m=IMG[n],cs=['#ffd98a','#ffb3a0','#bfe3ff','#ffe9b8'],r=.034*age+.012;let b='',i=0,pr=null;for(const[v,l0,r0]of EDGE[n]){const q=(r0-l0)*.05,x0=l0+q-m[2],x1=r0-q-m[2],y0=v-m[3],L=x1-x0,sag=L*.13;b+=`<path d="M${x0} ${y0}Q${x0+L/2} ${y0+sag*2} ${x1} ${y0+sag*.25}" stroke="#23231f" stroke-width="${r*.42}" fill="none" opacity=".8"/>`;const N=Math.max(4,Math.round(L/(.27*age+.05)));for(let j=0;j<=N;j++){const t=j/N,X=x0+L*t,Q=(1-t)*(1-t)*y0+2*t*(1-t)*(y0+sag*2)+t*t*(y0+sag*.25)+r*1.1;b+=`<g fill="${cs[i++%4]}"><circle cx="${X.toFixed(3)}" cy="${Q.toFixed(3)}" r="${(r*3.4).toFixed(3)}" opacity=".22"/><circle cx="${X.toFixed(3)}" cy="${Q.toFixed(3)}" r="${(r*1.5).toFixed(3)}" opacity=".6"/><circle cx="${X.toFixed(3)}" cy="${Q.toFixed(3)}" r="${(r*.75).toFixed(3)}" fill="#fffbe8"/></g>`}}
     h+=`<svg class="bulbs ${c}" viewBox="0 0 ${m[0]} ${m[1]}" style="left:${(x+m[2]*TU*d)/WW*100}%;top:${(Y+m[3]*TU*d)/3}%;width:${m[0]*TU*d/WW*100}%;z-index:${z+3}">${b}</svg>`}
   return h+(o.lit?gl:'')}
-const DT=[[300,216],[785,217],[165,226],[925,224],[60,215],[1025,216],[420,205],[668,204],[232,206],[862,206]],doneTrees=()=>{const n=grown(),at=placed();return Array.from({length:Math.min(n,10)},(_,i)=>{const k=n-1-i;return[k,at['t'+k]||DT[i]]})};
+const DT=[[300,216],[785,217],[165,226],[925,224],[60,215],[1025,216],[420,205],[668,204],[232,206],[862,206]],MXT=60;
+/* ต้นที่ 11 ขึ้นไปเรียงเป็นแนวป่าด้านหลัง ที่ของแต่ละต้นคงเดิมตามเลขต้น เกิน MXT ต้นแสดงเฉพาะต้นล่าสุด */
+for(let i=10;i<MXT;i++)DT.push([Math.round(30+(i*.414214%1)*1020),Math.round(203-(i-10)/(MXT-10)*6+(i*2%5)*2)]);
+const doneTrees=()=>{const n=grown(),at=placed();return Array.from({length:Math.min(n,MXT)},(_,i)=>{const k=n-1-i;return[k,at['t'+k]||DT[k%MXT]]})};
 const plant=(g,n)=>{const[f]=grow(g,spOf(n)),m=IMG[f];return m?`<img class="tr0" src="img/${f}.webp" alt="${E(nameOf(n))} ระยะ${stage(g)}" loading="lazy">`:''};
 const LIT={lamp:[0,-2.26,1.5],stonelamp:[0,-.95,1.1],campfire:[0,-.35,2],tent:[0,-.45,1.1]},FLAT=['path','pond','picnic'],IU=40,iu=k=>k==='gazebo'||k==='windmill'?44:k==='catbed'||k==='mushroom'?34:IU;
 function scene(){
@@ -940,11 +943,11 @@ const frAv=f=>`<span class="ava">${f.av==='x'&&f.photo?`<img class="phx" src="${
 /* ข้อมูลจากคนอื่น: คัดเฉพาะค่าที่รู้จักก่อนเอามาวาดเสมอ */
 function clean(d){
   d=ob(d);const g=ob(d.g),at={},sp={},nm={},hang={},wear={},pp={},pn={},pt3=q=>Array.isArray(q)?[nn(q[0],0,WW,540),nn(q[1],196,300,260),q[2]?1:0]:null;
-  for(const k of Object.keys(ob(g.at)).slice(0,90))if(k==='tm'||/^t\d{1,3}$/.test(k)||item(k)?.t==='g'){const q=pt3(g.at[k]);if(q)at[k]=q}
-  for(const k of Object.keys(ob(g.sp)).slice(0,60))if(/^\d{1,3}$/.test(k))sp[k]=Math.round(nn(g.sp[k],0,5));
-  for(const k of Object.keys(ob(g.nm)).slice(0,60))if(/^\d{1,3}$/.test(k)&&g.nm[k])nm[k]=st1(g.nm[k],24);
+  for(const k of Object.keys(ob(g.at)).slice(0,400))if(k==='tm'||/^t\d{1,3}$/.test(k)||item(k)?.t==='g'){const q=pt3(g.at[k]);if(q)at[k]=q}
+  for(const k of Object.keys(ob(g.sp)).slice(0,100))if(/^\d{1,3}$/.test(k))sp[k]=Math.round(nn(g.sp[k],0,5));
+  for(const k of Object.keys(ob(g.nm)).slice(0,100))if(/^\d{1,3}$/.test(k)&&g.nm[k])nm[k]=st1(g.nm[k],24);
   for(const k of Object.keys(ob(g.hang)))if(item(k)?.t==='h'&&g.hang[k])hang[k]=1;
-  const hg={};for(const t of Object.keys(ob(g.hg)).slice(0,12))if(/^t\d{1,3}$/.test(t)){hg[t]={};for(const k of Object.keys(ob(g.hg[t])).slice(0,30))if(item(k)?.t==='h'&&g.hg[t][k])hg[t][k]=1}
+  const hg={};for(const t of Object.keys(ob(g.hg)).slice(0,100))if(/^t\d{1,3}$/.test(t)){hg[t]={};for(const k of Object.keys(ob(g.hg[t])).slice(0,30))if(item(k)?.t==='h'&&g.hg[t][k])hg[t][k]=1}
   const out=(Array.isArray(g.out)?g.out:[]).filter((k,i,a)=>PETS.some(p=>p[0]===k)&&a.indexOf(k)===i).slice(0,3);
   for(const k of out){const w=ob(g.wear)[k];if(['c','b','f'].includes(w))wear[k]=w;const q=pt3(ob(g.pp)[k]);if(q)pp[k]=q;const n=st1(ob(g.pn)[k],24);if(n)pn[k]=n}
   const s=d.st?ob(d.st):null;
@@ -953,10 +956,10 @@ function clean(d){
 const frName=f=>f.n||'@'+f.u,frMin=f=>f.sec==null?null:Math.max(1,Math.floor((f.sec+(Date.now()-frAt)/1000)/60));
 /* การ์ดของเรา: ใช้สวนจริงเสมอ ไม่ใช่สวนทดลอง */
 function cardNow(){
-  NOS=true;try{const c=S.cfg||{},g=gd(),j=juice0(),gr=Math.floor(j/FULL()),nm={},sp={};for(let i=Math.max(0,gr-10);i<=gr;i++){sp[i]=spOf(i);if(g.nm?.[i])nm[i]=g.nm[i]}const o=petOut();
+  NOS=true;try{const c=S.cfg||{},g=gd(),j=juice0(),gr=Math.floor(j/FULL()),nm={},sp={};for(let i=Math.max(0,gr-MXT);i<=gr;i++){sp[i]=spOf(i);if(g.nm?.[i])nm[i]=g.nm[i]}const o=petOut();
     return{n:c.nick||'',b:c.bio||'',s:c.sch||'',av:avNow(),since:WEB.since()?key(new Date(WEB.since())):'',gr,pt:Math.round(j%FULL()/FULL()*100)/100,g:{at:placed(),sp,nm,hang:hangOf('tm'),hg:Object.fromEntries(doneTrees().map(q=>['t'+q[0],hangOf('t'+q[0])]).filter(q=>Object.keys(q[1]).length)),bg:g.bg||'meadow',soil:g.soil||'brown',aw:g.aw||'',ah:g.ah||'',out:o,wear:Object.fromEntries(o.map(i=>[i,wearOf(i)])),pp:g.pp||{},pn:g.pn||{}},
       sx:myStx()?{t:myStx(),u:+c.stx.u||0}:null,st:c.hs===false?null:{d:todaySec(),dd:today(),h:total(),s:streak(),c:all('sub').flatMap(s=>s.ch||[]).filter(x=>x.d).length,l:Object.keys(loot()).length,m:medals().filter(m=>m.ok).length}}}finally{NOS=false}}
-async function cardPush(){if(!db||!uname||!frOn||S.gdn===undefined&&!Object.keys(S).length)return;const d=cardNow(),p=d.av==='x'?myPic():null,k=JSON.stringify([d,p?p.length+p.slice(-24):0]);if(k===LS.get('cd',''))return;try{await WEB.rpc('card_save',{d,p});LS.set('cd',k);if(T)frRead()}catch{}}
+async function cardPush(){if(!db||!uname||!frOn||S.gdn===undefined&&!Object.keys(S).length)return;const d=cardNow();for(const o of[d.g.hg,d.g.nm])for(const k of Object.keys(o)){if(new Blob([JSON.stringify(d)]).size<22000)break;delete o[k]}/* การ์ดจำกัด 24 KB ตัดของตกแต่งต้นเก่าสุดก่อน */const p=d.av==='x'?myPic():null,k=JSON.stringify([d,p?p.length+p.slice(-24):0]);if(k===LS.get('cd',''))return;try{await WEB.rpc('card_save',{d,p});LS.set('cd',k);if(T)frRead()}catch{}}
 /* บอกเพื่อนว่ากำลังอ่าน เปิดหรือปิดได้ */
 async function frRead(){const on=!!(T&&!T.brk&&T.run&&uname&&frOn&&S.cfg?.hr!==false);if(!on&&!rdOn&&!LS.get('rd',false))return;rdOn=on;LS.set('rd',on);try{await WEB.rpc('card_reading',on?{sec:Math.round(el()/1000),keep:T.len?Math.max(0,Math.round(T.len-el()/1000)):0}:{sec:null})}catch{}}
 setInterval(()=>{if(T?.run)frRead()},60000);
@@ -1537,7 +1540,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rcT)rcNow(
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,sel,range,fin,rd,dr,form:form&&{kind:form.kind,id:form.id,o:{...form.o,...vals()}}}));
 /* เช็กเวอร์ชันใหม่ตอนเปิด กลับมาที่แอป และทุก 5 นาที ถ้าไม่ได้ทำอะไรค้างอยู่จะโหลดใหม่ให้เลย */
-const BUILD='e8eab80dc1';let upV=null,upAt=0;
+const BUILD='f034102af9';let upV=null,upAt=0;
 const upSafe=()=>!T&&!$('dlg').open&&!$('cel')&&!$('wkc')&&!qz&&!drag&&!rcT&&!prT&&!busy&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!$('gate');
 async function upGo(){try{await fetch(location.pathname,{cache:'reload'});await fetch('version.json',{cache:'reload'})}catch{}location.reload()}
 async function upCheck(){
