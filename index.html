@@ -445,7 +445,7 @@ const LEAF=[['#2f6b3c','#4c9a55','#86c97c','#e4574f',4.6],['#a84a72','#dd7fa5','
 const totalT=()=>all('ses').reduce((a,x)=>a+x.sec,0),total=()=>totalT()+(+S.gdn?.mg?.rd||0),gd0=()=>VIS?VIS.g:(sand()&&S.gdnA)||S.gdn||{k:'gdn',own:{},slot:{},hang:{},sp:{},nm:{},bg:'meadow',soil:'brown'},gset=o=>{const g=gd0(),i=gi(),n={...gd(),at:placed(),w:2,...o};put(gkey(),i?{...n,at:placed(g),bg:g.bg||'meadow',soil:g.soil||'brown',gs:{...g.gs,[i]:{at:n.at,bg:n.bg,soil:n.soil}}}:n)};
 /* ด่านสวน: ครบ GN ต้นได้สวนใหม่ สวนแรก (0) เก็บที่ at/bg/soil เดิม สวนถัดไปเก็บใน gdn.gs[i] ของใช้และสัตว์ใช้ร่วมกันทุกสวน
    gv = สวนที่กำลังเปิดดู (null = สวนล่าสุด), gdn.pg = สวนที่เลือกโชว์บนโปรไฟล์และให้เพื่อนเห็นก่อน (null = สวนล่าสุด), giC จำค่าไว้ครู่เดียวเพราะถูกเรียกทุกเฟรม */
-const GN=15,GB=['meadow','sea','snow','stars'],gbOf=i=>GB[i%GB.length];let gv=null,giC={t:-1e9};
+const GN=15,GB=['meadow','sea','snow','stars','sakura','lavfield','autumn','terrace','desert'],gbOf=i=>GB[i%GB.length];let gv=null,giC={t:-1e9};
 const giCalc=()=>{const pf=!!VIS||tab==='me',k=[!!VIS,VIS?.id,gv,sand(),pf].join(),t=performance.now();if(giC.k!==k||t-giC.t>300){const c=Math.floor(grown()/GN);w=gv??(pf?gd0().pg:null)??c;giC={k,t,c,v:Math.min(w,c)}}return giC},gi=()=>NOS?0:giCalc().v,gCur=()=>{const x=giCalc();return x.v===x.c};
 const gd=()=>{const g=gd0(),i=gi();return i?{...g,w:2,at:{},bg:gbOf(i),soil:'brown',...g.gs?.[i]}:g};
 const dayTot=()=>{const d={};for(const x of all('ses'))d[x.date]=(d[x.date]||0)+x.sec;return d};
@@ -472,12 +472,12 @@ const ITEMS=[
  ['books','กองหนังสือ',3,'g','t'],['bookshelf','ชั้นหนังสือ',6,'g','t'],['bird','บ้านนก',4,'g','t'],['fence','รั้วไม้',2,'g','t'],['mailbox','ตู้จดหมาย',4,'g','t'],['telescope','กล้องดูดาว',7,'g','t'],['bicycle','จักรยาน',7,'g','t'],['windmill','กังหันลม',12,'g','t'],['catbed','ที่นอนสัตว์',3,'g','t'],['doghouse','บ้านหมา',6,'g','t'],
  ['path','ทางเดินหิน',2,'g','n'],['rock','ก้อนหิน',2,'g','n'],['mushroom','เห็ดแดง',2,'g','n'],['pumpkin','ฟักทอง',2,'g','n'],['bamboo','กอไผ่',4,'g','n'],['pine','ต้นสน',5,'g','n'],['snowman','ตุ๊กตาหิมะ',5,'g','n'],
  ['bow','โบว์',2,'h'],['swing','ชิงช้า',5,'h'],['lights','ไฟประดับ',5,'h'],['lantern','โคมกระดาษ',5,'h'],['balls','ลูกบอลประดับ',4,'h'],['star','ดาวบนยอด',4,'h'],['tags','ป้ายอธิษฐาน',3,'h'],['chime','กระดิ่งลม',3,'h'],['feeder','ที่ให้อาหารนก',4,'h'],['nest','รังนก',4,'h'],['tire','ชิงช้ายางรถ',4,'h'],['scarf','ผ้าพันคอ',2,'h'],['ladder','บันไดไม้',2,'h'],['treehouse','บ้านต้นไม้',10,'h'],
- ['meadow','ทุ่งหญ้า',0,'b'],['sea','ริมทะเล',8,'b'],['snow','ภูเขาหิมะ',8,'b'],['stars','ทะเลสาบดาว',10,'b'],
+ ['meadow','ทุ่งหญ้า',0,'b'],['sea','ริมทะเล',8,'b'],['snow','ภูเขาหิมะ',8,'b'],['stars','ทะเลสาบดาว',10,'b'],['sakura','เชิงเขาซากุระ',10,'b'],['lavfield','ทุ่งลาเวนเดอร์',8,'b'],['autumn','ป่าใบไม้แดง',8,'b'],['terrace','นาขั้นบันได',8,'b'],['desert','ทะเลทราย',8,'b'],
  ['brown','ดินธรรมดา',0,'s'],['stone','วงหิน',3,'s'],['terra','กระถางดินเผา',3,'s'],['blue','กระถางฟ้าลายจุด',4,'s'],
  ...PETS.map(([a,b])=>[a,b,5,'p'])].map(([id,n,c,t,k])=>({id,n,c,t,k}));
 const item=id=>ITEMS.find(x=>x.id===id),isDec=k=>item(k)?.t==='g';
 const petOwn=()=>{const g=gd();return g.pets?g.pets.own:{'cat-orange':1}},petOut=()=>{const g=gd();return g.pets?g.pets.out:['cat-orange']};
-const owns=x=>!x.c||sand()||x.t==='b'&&gi()>0&&x.id===gbOf(gi())||(x.t==='p'?!!petOwn()[x.id]:!!gd().own?.[x.id]),cost=x=>x.t==='p'&&!gd().pets?.free?0:x.c?Math.max(1,Math.round(x.c*cf('price')/100)):0;
+const owns=x=>!x.c||sand()||x.t!=='p'&&!!S.gdn?.mg?.all||x.t==='b'&&gi()>0&&x.id===gbOf(gi())||(x.t==='p'?!!petOwn()[x.id]:!!gd().own?.[x.id]),cost=x=>x.t==='p'&&!gd().pets?.free?0:x.c?Math.max(1,Math.round(x.c*cf('price')/100)):0;
 const paid=x=>{const o=x.t==='p'?(S.gdn?.pets?.own?.[x.id]===1?{p:0}:S.gdn?.pets?.own?.[x.id]):S.gdn?.own?.[x.id];return !o||!x.c?0:o.p??x.c},coins=()=>Math.max(0,(+S.gdn?.mg?.coin||0)+qCoin()+5*lset()+Math.floor(total()/60/cf('coin'))-ITEMS.reduce((a,x)=>a+paid(x),0));
 const SLOT=[[425,226],[655,224],[392,276],[690,276],[475,290],[608,290],[325,250],[765,250],[285,286],[800,286],[205,238],[880,240],[150,282],[935,282],[250,214],[830,214],[85,250],[1000,250],[60,288],[1025,288]];
 /* ตำแหน่งอิสระ at = {ชิ้น:[x,y,พลิก]} ของเดิมใช้สวนแคบ 360 จึงเลื่อนมากลางสวนใหม่ */
@@ -1302,6 +1302,7 @@ function draw(){
   $('app').innerHTML={set:vSet,fr:vFr,me:vMe,home:vHome,rec:vRec,tree:vTree,adm:vAdm,plan:vPlan,time:vTime,stat:vStat,subj:vSubj}[tab]();
   for(const b of $('nav').querySelectorAll('button'))b.dataset.v===(tab==='set'?'me':tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   $('sync').textContent=msg;const av=avPic();if(draw.av!==av)$('navme').innerHTML=draw.av=av;$('navfr').classList.toggle('dot',!!FR.in.length);$('navadm').hidden=!isAdm;$('nav').classList.toggle('ten',isAdm);$('navadm').classList.toggle('dot',isAdm&&fbNew()>0);$('navmo').classList.toggle('dot',!!FR.in.length||isAdm&&fbNew()>0);['home','plan','time','tree'].includes(tab)?$('navmo').removeAttribute('aria-current'):$('navmo').setAttribute('aria-current','page');navGo(n0);clearTimeout(cpT);cpT=setTimeout(cardPush,4000);if(isAdm&&db&&Date.now()-fbAt>300000)fbPull();
+  const gb=document.querySelector('.gtb [aria-pressed=true]');if(gb)gb.parentElement.scrollLeft=gb.offsetLeft-gb.parentElement.offsetLeft-60;
   if(tab==='adm')foldUI();if(enter&&tab==='home')count();enter=false;if($('wld'))asim(attach);document.documentElement.classList.toggle('lock',full||!!$('gread')||!!$('cel')||!!$('wkc'));setTimeout(()=>{qRun();celRun();letRun()});
   if(a&&!f.isConnected)for(const b of $('app').querySelectorAll('[data-a]'))if(b.dataset.a===a&&b.dataset.v===v){b.focus({preventScroll:true});break}}
 function toast(t,fn,lb){undoFn=fn||null;const b=$('toast');b.textContent=t;b.style.paddingInlineEnd=fn?'':'16px';if(fn){const u=document.createElement('button');u.textContent=lb||'เลิกทำ';u.dataset.a='undo';b.append(u)}b.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>b.hidden=true,6000)}
@@ -1548,7 +1549,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rcT)rcNow(
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,sel,range,fin,rd,dr,form:form&&{kind:form.kind,id:form.id,o:{...form.o,...vals()}}}));
 /* เช็กเวอร์ชันใหม่ตอนเปิด กลับมาที่แอป และทุก 5 นาที ถ้าไม่ได้ทำอะไรค้างอยู่จะโหลดใหม่ให้เลย */
-const BUILD='264e49f94c';let upV=null,upAt=0;
+const BUILD='6f86a293a2';let upV=null,upAt=0;
 const upSafe=()=>!T&&!$('dlg').open&&!$('cel')&&!$('wkc')&&!qz&&!drag&&!rcT&&!prT&&!busy&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!$('gate');
 async function upGo(){try{await fetch(location.pathname,{cache:'reload'});await fetch('version.json',{cache:'reload'})}catch{}location.reload()}
 async function upCheck(){
