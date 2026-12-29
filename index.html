@@ -618,7 +618,7 @@ function weather(dt,now){
 function loopG(t){raf=0;if(!gOn()||!$('wld'))return;if(t-tl<(pref.eco?64:tab!=='tree'?38:0)){raf=requestAnimationFrame(loopG);return}const dt=Math.min(pref.eco?.1:.06,(t-tl)/1000);tl=t;if(!document.hidden){step(dt);if(drag?.h&&drag.on)edge()}raf=requestAnimationFrame(loopG)}
 /* ตัวที่จะเรียก: แตะที่ตัวสัตว์หรือปุ่มใต้สวนเพื่อเลือก มีวงใต้เท้าและป้ายชื่อบอก */
 let csel=null,cshow=0;
-const cIds=()=>petOut().filter(i=>!petPos(i)&&!away(i)),cSel=()=>{const l=cIds();return l.includes(csel)?csel:l[0]},cLab=()=>{const n=$('cnm');if(n)n.textContent=petNm(cSel());for(const b of document.querySelectorAll('.cpk button'))b.setAttribute('aria-pressed',b.dataset.v===cSel())};
+const cIds=()=>petOut().filter(i=>!away(i)),cSel=()=>{const l=cIds();return l.includes(csel)?csel:l[0]},cLab=()=>{const n=$('cnm');if(n)n.textContent=petNm(cSel());for(const b of document.querySelectorAll('.cpk button'))b.setAttribute('aria-pressed',b.dataset.v===cSel())};
 const cPick=id=>{if(!cIds().includes(id))return;csel=id;cshow=performance.now()+4000;cLab()};
 const cBar=()=>{const l=cIds();return l.length>1?`<p style="margin-top:12px">แตะพื้นแล้วจะเรียก</p><div class="chips cpk" style="margin-bottom:14px" role="group" aria-label="เลือกสัตว์ที่จะเรียก">${l.map(i=>`<button data-a="cpk" data-v="${i}" aria-pressed="${i===cSel()}">${petPic(i,wearOf(i))}${E(petNm(i))}</button>`).join('')}</div>`:''};
 function cMark(){
@@ -627,7 +627,7 @@ function cMark(){
   if(!tag)t?.remove();else{if(!t){t=document.createElement('b');t.className='ctg';L.append(t)}const n=petNm(o.id);if(t.textContent!==n)t.textContent=n;t.style.transform=`translate3d(${o.x*(o.ww||1)}px,${(o.y-52*depth(o.y))*(o.ww||1)}px,0) translate(-50%,-100%)`}}
 /* แตะสัตว์ = เล่นด้วยและเลือกตัวนั้น แตะพื้น = เรียกตัวที่เลือกมาหา */
 document.addEventListener('click',e=>asim(()=>{if(!gOn()||deco)return;const p=e.target.closest?.('.pt'),w=e.target.closest?.('#wld');if(p){const o=live.find(q=>q.id===p.dataset.id);if(o.moved){o.moved=0;return}cPick(o.id);if(late()){heart(o);toast(`ชู่ว… ${petNm(o.id)}หลับอยู่ ดึกแล้ว พักด้วยกันนะ`);return}o.m='sit';if(has(o.id,'u'))o.wv=1.9;else o.hop=.8;if(!petPos(o.id))o.t=4;heart(o);return}
-  if(!w||call==='drag'||late())return;const r=w.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*WW,y=(e.clientY-r.top)/r.height*300;if(y<205)return;const b=live.find(o=>o.id===cSel()&&!o.gone);if(b){cPick(b.id);b.tx=Math.max(30,Math.min(1050,x));b.ty=Math.max(226,Math.min(296,y));b.m='walk';b.run=1;b.call=1}}));
+  if(!w||call==='drag'||late())return;const r=w.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*WW,y=(e.clientY-r.top)/r.height*300;if(y<205)return;const b=live.find(o=>o.id===cSel()&&!o.gone);if(b){cPick(b.id);b.tx=Math.round(Math.max(30,Math.min(1050,x)));b.ty=Math.round(Math.max(226,Math.min(296,y)));b.m='walk';b.run=1;b.call=1;/* ตัวที่ให้นั่งประจำที่: เดินมาแล้วนั่งประจำตรงที่เรียกแทน */if(petPos(b.id)&&!VIS){const q=[b.tx,b.ty,b.tx<b.x?1:0];b.pin=q.join();gset({pp:{...gd().pp,[b.id]:q}})}}}));
 
 /* อุ้มสัตว์: ลากตัวสัตว์ได้ตลอด วางตรงไหนก็นั่งตรงนั้นสักพัก */
 let held=null;
@@ -1565,7 +1565,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rcT)rcNow(
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,sel,range,fin,rd,dr,form:form&&{kind:form.kind,id:form.id,o:{...form.o,...vals()}}}));
 /* เช็กเวอร์ชันใหม่ตอนเปิด กลับมาที่แอป และทุก 5 นาที ถ้าไม่ได้ทำอะไรค้างอยู่จะโหลดใหม่ให้เลย */
-const BUILD='93ec6d1247';let upV=null,upAt=0;
+const BUILD='34befe10eb';let upV=null,upAt=0;
 const upSafe=()=>!T&&!$('dlg').open&&!$('cel')&&!$('wkc')&&!qz&&!drag&&!rcT&&!prT&&!busy&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!$('gate');
 async function upGo(){try{await fetch(location.pathname,{cache:'reload'});await fetch('version.json',{cache:'reload'})}catch{}location.reload()}
 async function upCheck(){
